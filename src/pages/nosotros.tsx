@@ -4,6 +4,7 @@ import { PageHero } from "../components/PageHero"
 import { CountUp } from "../components/CountUp"
 import { motion } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
+import ttecnologicoVideo from "../assets/ttecnologico.mp4"
 
 const principios = [
   {
@@ -57,7 +58,7 @@ export const NosotrosPage = () => {
           eyebrowRight='2025 — Quimera Group'
           titleLine1='Detrás de cada'
           titleLine2='marca que escala'
-          video={{ src: 'src/assets/ttecnologico.mp4', label: 'EL EQUIPO' }}
+          video={{ src: ttecnologicoVideo, label: 'EL EQUIPO' }}
           subtitle={'Somos un equipo de marketers, diseñadores y devs\nobsesionados con que tu negocio funcione mejor.'}
           ctaText='Hablá con el equipo'
           ctaHref='#contacto'
@@ -201,7 +202,7 @@ export const NosotrosPage = () => {
             transition={{ duration: 0.7 }}
           >
             <video
-              src='src/assets/ttecnologico.mp4'
+              src={ttecnologicoVideo}
               autoPlay
               loop
               muted

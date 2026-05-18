@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Claude Code local config
+.claude/settings.local.json
+
+# Backups + intermedios de optimización de videos
+*.original.mp4
+*.optimized.mp4
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

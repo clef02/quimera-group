@@ -5,6 +5,7 @@ import { motion } from "motion/react"
 import { ArrowUpRight, Mail, MessageCircle, Calendar, Clock, Check } from "lucide-react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import quimeraizImg from "../assets/quimeraiz.png"
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -349,7 +350,7 @@ export const ContactoPage = () => {
             >
               <img
                 ref={quimeraRef}
-                src='src/assets/quimeraiz.png'
+                src={quimeraizImg}
                 alt='Quimera'
                 className='w-full h-auto max-h-[95vh] scale-110 object-contain drop-shadow-[0_0_100px_rgba(131,196,0,0.25)]'
               />

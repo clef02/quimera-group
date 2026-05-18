@@ -9,8 +9,17 @@ import { Compass, Wand2, Code2, TrendingUp } from "lucide-react"
 import { useLayoutEffect, useRef } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import quimeraImg from "../assets/quimera.png"
+import ttecnologicoVideo from "../assets/ttecnologico.mp4"
+import { asset } from "../utils/asset"
 
 gsap.registerPlugin(ScrollTrigger)
+
+const logoModules = import.meta.glob('../assets/logos/*.{png,PNG}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>
+const clientLogos: string[] = Object.values(logoModules)
 
 const sectionColors = [
   "#050505",   // Hero - negro puro
@@ -21,43 +30,6 @@ const sectionColors = [
   "#0d0d0d",   // Equipo - gris oscuro
   "#08120a",   // Galería - verde profundo
   "#050505",   // Footer - negro
-]
-
-const clientLogos = [
-  'src/assets/logos/WHL WH.png',
-  'src/assets/logos/Tu-estilo WH.png',
-  'src/assets/logos/Tecnotel WH.png',
-  'src/assets/logos/Shiba WH.png',
-  'src/assets/logos/Ribepar WH.png',
-  'src/assets/logos/Re Kids WH@3x.png',
-  'src/assets/logos/Placacenter WH.png',
-  'src/assets/logos/Paradise WH.png',
-  'src/assets/logos/Oscon WH.png',
-  'src/assets/logos/Monopol WH@3x.png',
-  'src/assets/logos/Monopol Industrial WH.png',
-  'src/assets/logos/Monopol Automotiva WH.png',
-  'src/assets/logos/Meta WH.png',
-  'src/assets/logos/Matri WH@3x.png',
-  'src/assets/logos/Logo WH.png',
-  'src/assets/logos/Liulong WH.png',
-  'src/assets/logos/LaBoliviana WH@3x.png',
-  'src/assets/logos/La Ganga WH@3x.png',
-  'src/assets/logos/Grupo Givera WH.png',
-  'src/assets/logos/GPS Consulting WH.png',
-  'src/assets/logos/GHTractor WH.png',
-  'src/assets/logos/Gameworld WH@3x.png',
-  'src/assets/logos/Fisio Spa WH.png',
-  'src/assets/logos/Eglo WH.png',
-  'src/assets/logos/DiamondArt WH.png',
-  'src/assets/logos/Casacolor WH.png',
-  'src/assets/logos/Camebol WH.png',
-  'src/assets/logos/Blue Jay WH.png',
-  'src/assets/logos/BolFitness WH@3x.png',
-  'src/assets/logos/Natukira Wh.png',
-  'src/assets/logos/sapien9.png',
-  'src/assets/logos/xiaomi WH.png',
-  'src/assets/logos/sbt.PNG',
-  'src/assets/logos/Vertical Negativo@2x (1).png',
 ]
 
 export const HomePage = () => {
@@ -276,8 +248,10 @@ export const HomePage = () => {
               <div className='absolute inset-0 z-10 md:relative md:w-full md:h-auto md:flex md:items-center md:justify-center'>
                 <img
                   ref={heroImageRef}
-                  src="src/assets/quimera.png"
+                  src={quimeraImg}
                   alt="Quimera"
+                  fetchPriority='high'
+                  decoding='async'
                   className='w-full h-full object-cover object-center md:w-auto md:h-auto md:max-h-screen md:object-contain drop-shadow-[0_0_80px_rgba(131,196,0,0.15)]'
                 />
               </div>
@@ -394,6 +368,8 @@ export const HomePage = () => {
                           key={i}
                           src={src}
                           alt='Cliente'
+                          loading='lazy'
+                          decoding='async'
                           className='w-28 opacity-40 hover:opacity-100 transition-opacity shrink-0'
                         />
                       ))}
@@ -437,7 +413,7 @@ export const HomePage = () => {
               <div className='grid grid-cols-1 md:grid-cols-2 gap-2'>
                 {[
                   {
-                    video: "src/assets/contenido/tu-estilo-favorito/tu-estilo1.mp4",
+                    video: asset("src/assets/contenido/tu-estilo-favorito/tu-estilo1.mp4"),
                     num: "01",
                     category: "Contenido",
                     year: "2026",
@@ -445,7 +421,7 @@ export const HomePage = () => {
                     desc: "Producción audiovisual y dirección creativa para campañas en redes."
                   },
                   {
-                    img: "src/assets/webs/shiva/image.png",
+                    img: asset("src/assets/webs/shiva/image.png"),
                     num: "02",
                     category: "Web",
                     year: "2025",
@@ -453,7 +429,7 @@ export const HomePage = () => {
                     desc: "Dos sitios para el grupo Shiba, IKA y LTR — webs rápidas optimizadas para conversión por WhatsApp."
                   },
                   {
-                    img: "src/assets/automatizaciones/boliviafitness/mockupbolivia.png",
+                    img: asset("src/assets/automatizaciones/boliviafitness/mockupbolivia.png"),
                     num: "03",
                     category: "Automatización con IA",
                     year: "2026",
@@ -461,7 +437,7 @@ export const HomePage = () => {
                     desc: "Chatbot de atención y venta que muestra catálogo, registra pedidos y sincroniza con Lovable."
                   },
                   {
-                    img: "src/assets/branding/portada-dudu.jpeg",
+                    img: asset("src/assets/branding/portada-dudu.jpeg"),
                     num: "04",
                     category: "Branding",
                     year: "2026",
@@ -488,10 +464,11 @@ export const HomePage = () => {
                           muted
                           loop
                           playsInline
+                          preload='metadata'
                           className='absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105'
                         />
                       ) : (
-                        <img src={project.img} alt={project.title} className='absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105' />
+                        <img src={project.img} alt={project.title} loading='lazy' decoding='async' className='absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105' />
                       )}
                       <div className='absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent'></div>
                       <div className='absolute top-6 left-6 flex gap-2'>
@@ -561,27 +538,27 @@ export const HomePage = () => {
                 {[
                   {
                     title: "Webs que convierten",
-                    image: "src/assets/web.jpg",
+                    image: asset("src/assets/web.jpg"),
                     tags: ["Landing Pages", "E-commerce", "UI/UX", "Velocidad"]
                   },
                   {
                     title: "Anuncios que venden",
-                    image: "src/assets/ads.jpg",
+                    image: asset("src/assets/ads.jpg"),
                     tags: ["Google Ads", "Meta Ads", "Optimización", "ROI"]
                   },
                   {
                     title: "Contenido que conecta",
-                    image: "src/assets/redes.jpg",
+                    image: asset("src/assets/redes.jpg"),
                     tags: ["Estrategia", "Community", "Reportes", "Calendarios"]
                   },
                   {
                     title: "Automatización con IA",
-                    image: "src/assets/marketign.jpg",
+                    image: asset("src/assets/marketign.jpg"),
                     tags: ["Chatbots", "Flujos", "CRM", "Integraciones"]
                   },
                   {
                     title: "Marca memorable",
-                    image: "src/assets/redes.jpg",
+                    image: asset("src/assets/redes.jpg"),
                     tags: ["Logo", "Sistema Visual", "Tono de Voz", "Brand Book"]
                   },
                 ].map((service, i) => (
@@ -803,17 +780,17 @@ export const HomePage = () => {
                 {[
                   {
                     problem: '¿Anuncios que queman presupuesto?',
-                    img: 'src/assets/ads.jpg',
+                    img: asset('src/assets/ads.jpg'),
                     solution: 'Los volvemos rentables.',
                   },
                   {
                     problem: '¿Equipo saturado de tareas manuales?',
-                    img: 'src/assets/web.jpg',
+                    img: asset('src/assets/web.jpg'),
                     solution: 'Las automatizamos.',
                   },
                   {
                     problem: '¿Web que no convierte visitas?',
-                    img: 'src/assets/redes.jpg',
+                    img: asset('src/assets/redes.jpg'),
                     solution: 'La transformamos en máquina de leads.',
                   },
                 ].map((row, i) => (
@@ -829,7 +806,7 @@ export const HomePage = () => {
                       {row.problem}
                     </span>
                     <div className='hidden md:inline-block w-24 h-12 rounded-full overflow-hidden shrink-0'>
-                      <img src={row.img} alt="" className='w-full h-full object-cover' />
+                      <img src={row.img} alt="" loading='lazy' decoding='async' className='w-full h-full object-cover' />
                     </div>
                     <span className='text-white title font-bold leading-tight md:leading-none' style={{ fontSize: 'clamp(1.5rem, 3vw, 3rem)' }}>
                       {row.solution}
@@ -925,11 +902,12 @@ export const HomePage = () => {
               >
                 {/* Video de fondo */}
                 <video
-                  src="src/assets/ttecnologico.mp4"
+                  src={ttecnologicoVideo}
                   autoPlay
                   loop
                   muted
                   playsInline
+                  preload='metadata'
                   className='absolute inset-0 w-full h-full object-cover'
                 />
                 <div className='absolute inset-0 bg-black/55'></div>

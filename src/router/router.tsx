@@ -1,10 +1,26 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router";
 import { HomePage } from "../pages/home";
-import { ServicesPage } from "../pages/services";
-import { ProyectosPage } from "../pages/proyectos";
-import { NosotrosPage } from "../pages/nosotros";
-import { ContactoPage } from "../pages/contacto";
 import { Layout } from "../components/Layout";
+
+const ServicesPage = lazy(() =>
+    import("../pages/services").then((m) => ({ default: m.ServicesPage }))
+);
+const ProyectosPage = lazy(() =>
+    import("../pages/proyectos").then((m) => ({ default: m.ProyectosPage }))
+);
+const NosotrosPage = lazy(() =>
+    import("../pages/nosotros").then((m) => ({ default: m.NosotrosPage }))
+);
+const ContactoPage = lazy(() =>
+    import("../pages/contacto").then((m) => ({ default: m.ContactoPage }))
+);
+
+const lazyRoute = (Page: React.ComponentType) => (
+    <Suspense fallback={null}>
+        <Page />
+    </Suspense>
+);
 
 export const router = createBrowserRouter([
     {
@@ -16,19 +32,19 @@ export const router = createBrowserRouter([
             },
             {
                 path: "/services",
-                element: <ServicesPage />,
+                element: lazyRoute(ServicesPage),
             },
             {
                 path: "/proyectos",
-                element: <ProyectosPage />,
+                element: lazyRoute(ProyectosPage),
             },
             {
                 path: "/nosotros",
-                element: <NosotrosPage />,
+                element: lazyRoute(NosotrosPage),
             },
             {
                 path: "/contacto",
-                element: <ContactoPage />,
+                element: lazyRoute(ContactoPage),
             },
         ],
     },

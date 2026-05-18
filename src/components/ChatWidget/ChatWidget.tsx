@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { ChatBubble } from './ChatBubble'
-import { ChatPanel } from './ChatPanel'
+
+const ChatPanel = lazy(() =>
+  import('./ChatPanel').then((m) => ({ default: m.ChatPanel })),
+)
 
 export const ChatWidget = () => {
   const [open, setOpen] = useState(false)
@@ -10,7 +13,11 @@ export const ChatWidget = () => {
     <>
       <AnimatePresence mode='wait'>
         {!open && <ChatBubble key='bubble' onClick={() => setOpen(true)} />}
-        {open && <ChatPanel key='panel' onClose={() => setOpen(false)} />}
+        {open && (
+          <Suspense key='panel' fallback={null}>
+            <ChatPanel onClose={() => setOpen(false)} />
+          </Suspense>
+        )}
       </AnimatePresence>
     </>
   )

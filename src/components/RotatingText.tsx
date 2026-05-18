@@ -6,7 +6,13 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { motion, AnimatePresence, type Transition } from 'motion/react';
+import {
+  motion,
+  AnimatePresence,
+  type Transition,
+  type TargetAndTransition,
+  type VariantLabels,
+} from 'motion/react';
 
 import './RotatingText.css';
 
@@ -24,9 +30,9 @@ export interface RotatingTextRef {
 interface RotatingTextProps {
   texts: string[];
   transition?: Transition;
-  initial?: Record<string, unknown>;
-  animate?: Record<string, unknown>;
-  exit?: Record<string, unknown>;
+  initial?: TargetAndTransition | VariantLabels | boolean;
+  animate?: TargetAndTransition | VariantLabels | boolean;
+  exit?: TargetAndTransition | VariantLabels;
   animatePresenceMode?: 'wait' | 'sync' | 'popLayout';
   animatePresenceInitial?: boolean;
   rotationInterval?: number;

@@ -10,6 +10,8 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import ttecnologicoVideo from "../assets/ttecnologico.mp4"
+import { asset } from "../utils/asset"
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -90,7 +92,7 @@ export const ServicesPage = () => {
           eyebrowRight='2025 — Quimera Group'
           titleLine1='Sistemas que'
           titleLine2='hacen crecer'
-          video={{ src: 'src/assets/ttecnologico.mp4', label: 'NUESTRO STACK' }}
+          video={{ src: ttecnologicoVideo, label: 'NUESTRO STACK' }}
           subtitle={'Marketing, automatización y desarrollo en un solo sistema.\nSin agencias múltiples. Sin caos.'}
           ctaText='Agendá una llamada gratuita'
           ctaHref='#contacto'
@@ -208,8 +210,8 @@ export const ServicesPage = () => {
                 benefit: 'Cada visita cuenta. Diseñamos para que se conviertan en clientes.',
                 desc: 'Landing pages, e-commerce y sitios corporativos optimizados para velocidad, SEO y conversión. Diseño premium con código limpio que carga rápido en cualquier dispositivo.',
                 deliverables: ['Diseño UI/UX', 'Desarrollo frontend', 'Integración CMS', 'Optimización SEO', 'Velocidad y performance', 'Analítica configurada'],
-                image: 'src/assets/web.jpg',
-                video: 'src/assets/web-kristel.mp4',
+                image: asset('src/assets/web.jpg'),
+                video: asset('src/assets/web-kristel.mp4'),
               },
               {
                 num: '02',
@@ -218,7 +220,7 @@ export const ServicesPage = () => {
                 benefit: 'Pagás por resultado, no por tráfico vacío.',
                 desc: 'Campañas en Google Ads, Meta y TikTok diseñadas para conversión real. Optimización constante basada en datos, no en suposiciones.',
                 deliverables: ['Estrategia de campañas', 'Creativos y copy', 'Segmentación avanzada', 'A/B testing', 'Optimización de ROAS', 'Reportes mensuales'],
-                image: 'src/assets/ads.jpg',
+                image: asset('src/assets/ads.jpg'),
               },
               {
                 num: '03',
@@ -227,7 +229,7 @@ export const ServicesPage = () => {
                 benefit: 'Construimos audiencia y la convertimos en ventas.',
                 desc: 'Estrategia de contenido, gestión de redes sociales y producción audiovisual que genera comunidad real y vende mientras dormís.',
                 deliverables: ['Estrategia editorial', 'Calendarios mensuales', 'Diseño de posts', 'Community management', 'Producción de video', 'Reportes de engagement'],
-                image: 'src/assets/redes.jpg',
+                image: asset('src/assets/redes.jpg'),
               },
               {
                 num: '04',
@@ -236,8 +238,8 @@ export const ServicesPage = () => {
                 benefit: 'Tu negocio funcionando 24/7 sin que estés.',
                 desc: 'Chatbots inteligentes, flujos automatizados, integraciones de CRM. Tu equipo se libera de las tareas repetitivas y se enfoca en cerrar.',
                 deliverables: ['Chatbots con IA', 'Flujos automatizados', 'Integración CRM', 'Email marketing automation', 'Conexión APIs', 'Dashboards en tiempo real'],
-                image: 'src/assets/automation.jpg',
-                video: 'src/assets/ia - kristel.mp4',
+                image: asset('src/assets/automation.jpg'),
+                video: asset('src/assets/ia - kristel.mp4'),
               },
               {
                 num: '05',
@@ -246,7 +248,7 @@ export const ServicesPage = () => {
                 benefit: 'Que te elijan, te recuerden y vuelvan.',
                 desc: 'Identidad visual completa, sistema de marca y comunicación que diferencia, posiciona y construye valor a largo plazo.',
                 deliverables: ['Logo y sistema visual', 'Brand book completo', 'Tono de voz', 'Aplicaciones', 'Mockups y assets', 'Guidelines de uso'],
-                image: 'src/assets/marketign.jpg',
+                image: asset('src/assets/marketign.jpg'),
               },
             ].map((s, i) => {
               const Icon = s.icon
@@ -456,7 +458,7 @@ export const ServicesPage = () => {
             transition={{ duration: 0.7 }}
           >
             <video
-              src='src/assets/ttecnologico.mp4'
+              src={ttecnologicoVideo}
               autoPlay
               loop
               muted

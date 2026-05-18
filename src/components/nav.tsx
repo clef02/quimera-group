@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { motion, AnimatePresence } from 'motion/react'
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import footerLogo from '../assets/footer-logo85 1.png'
 
 const MENU_ITEMS = [
   { label: 'Servicios', to: '/services' },
@@ -36,7 +37,7 @@ export const Navbar = () => {
         {/* Logo */}
         <Link to='/' className='flex items-center group' onClick={() => setOpen(false)}>
           <img
-            src='src/assets/footer-logo85 1.png'
+            src={footerLogo}
             alt='Quimera'
             className={`h-9 md:h-10 transition-[filter] duration-300 ${
               open ? 'brightness-0' : ''

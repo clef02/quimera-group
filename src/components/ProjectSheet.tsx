@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { X, ArrowUpRight } from 'lucide-react'
 import { stopLenis, startLenis } from '../animations/SmoothScrollProvider'
+import footerLogo from '../assets/footer-logo85 1.png'
 
 export interface Project {
   title: string
@@ -128,7 +129,7 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                       por
                     </span>
                     <img
-                      src='src/assets/footer-logo85 1.png'
+                      src={footerLogo}
                       alt='Quimera Group'
                       className='h-5 md:h-6 brightness-0'
                     />
