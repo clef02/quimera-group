@@ -34,7 +34,7 @@ const PAGE_CONTEXTS: Record<string, { greeting: string; context: string }> = {
   },
   '/proyectos': {
     greeting:
-      'Hola, ¿estás chusmeando los proyectos? Contame, ¿qué proyecto traés en mente?',
+      'Hola, ¿revisando los proyectos? Contame, ¿qué proyecto traés en mente?',
     context:
       'El visitante está en la página de PROYECTOS (el portfolio). Probablemente tiene un proyecto definido o quiere referencias de casos. Indagá qué tipo de negocio tiene y qué problema lo trajo.',
   },
@@ -123,16 +123,22 @@ export const ChatPanel = ({ onClose }: ChatPanelProps) => {
     }
   }, [transcript])
 
-  // Auto-recover: si el usuario habla pero el estado sigue en 'connected'
-  // sin pasar a 'listening', la conexión está trabada → reiniciar
+  // Auto-recover: si el usuario habla FUERTE y SOSTENIDO pero el estado sigue
+  // en 'connected' sin pasar a 'listening', la conexión está trabada → reiniciar.
+  // Thresholds conservadores para evitar resets falsos por ruido o por demora
+  // normal del UserStartedSpeaking de Deepgram.
   useEffect(() => {
     if (state !== 'connected') return
     let speakingStart: number | null = null
     const unsubscribe = userLevel.on('change', (level: number) => {
-      if (level > 0.04) {
+      // 0.12 = voz real (no ruido ambiente ni respiración)
+      if (level > 0.12) {
         if (speakingStart === null) {
           speakingStart = Date.now()
-        } else if (Date.now() - speakingStart > 2500) {
+        } else if (Date.now() - speakingStart > 7000) {
+          // 7s: si Deepgram realmente no detectó la voz en todo este tiempo
+          // la conexión está rota — antes el umbral era 2.5s y reseteaba
+          // monólogos legítimos.
           console.warn('[auto-recover] estado trabado en connected, reiniciando')
           speakingStart = null
           void restart()
@@ -230,40 +236,116 @@ export const ChatPanel = ({ onClose }: ChatPanelProps) => {
         {/* Visualizer reactivo al audio */}
         <div className='flex flex-col items-center pt-6 pb-4 gap-3 shrink-0'>
           <div className='relative w-40 h-40 flex items-center justify-center'>
+            {/* Halo difuso que pulsa con el audio */}
             <motion.span
               style={{ scale: outerScale, opacity: outerOpacity }}
-              className='absolute inset-0 rounded-full border border-[#83C400] origin-center'
+              className={`absolute inset-0 rounded-full blur-3xl ${
+                state === 'error' ? 'bg-red-500/40' : 'bg-[#83C400]/40'
+              }`}
             />
             <motion.span
               style={{ scale: middleScale, opacity: middleOpacity }}
-              className='absolute inset-4 rounded-full border border-[#83C400] origin-center'
+              className={`absolute inset-3 rounded-full blur-2xl ${
+                state === 'error' ? 'bg-red-500/30' : 'bg-[#83C400]/30'
+              }`}
             />
             <motion.span
               style={{ scale: innerScale, opacity: innerOpacity }}
-              className='absolute inset-8 rounded-full border border-[#83C400] origin-center'
+              className={`absolute inset-6 rounded-full blur-xl ${
+                state === 'error' ? 'bg-red-400/40' : 'bg-[#a8e635]/40'
+              }`}
             />
 
+            {/* Orb */}
             <motion.button
               onClick={handleMicClick}
               disabled={state === 'connecting'}
               style={isLive ? { scale: buttonScale } : undefined}
-              className={`relative w-20 h-20 rounded-full flex items-center justify-center transition-colors duration-300 cursor-pointer disabled:cursor-wait ${
-                isLive
-                  ? 'bg-[#83C400] text-black shadow-2xl shadow-[#83C400]/50'
-                  : state === 'error'
-                    ? 'bg-red-500/10 border border-red-500/40 text-red-400 hover:bg-red-500/20'
-                    : 'bg-white/5 border border-white/20 text-white hover:border-[#83C400]/60 hover:bg-white/10'
+              className={`relative w-32 h-32 rounded-full overflow-hidden flex items-center justify-center cursor-pointer disabled:cursor-wait transition-shadow duration-300 ${
+                state === 'error'
+                  ? 'shadow-2xl shadow-red-500/40 ring-1 ring-red-500/50'
+                  : 'shadow-2xl shadow-[#83C400]/40 ring-1 ring-white/10'
               }`}
             >
-              {state === 'connecting' ? (
-                <Loader2 className='w-7 h-7 animate-spin' strokeWidth={2} />
-              ) : state === 'error' ? (
-                <AlertCircle className='w-7 h-7' strokeWidth={2} />
-              ) : isLive ? (
-                <MicOff className='w-7 h-7' strokeWidth={2} />
-              ) : (
-                <Mic className='w-7 h-7' strokeWidth={2} />
-              )}
+              {/* Base esférica oscura */}
+              <span
+                className='absolute inset-0 rounded-full'
+                style={{
+                  background:
+                    state === 'error'
+                      ? 'radial-gradient(circle at 50% 50%, #ef4444 0%, #7f1d1d 100%)'
+                      : 'radial-gradient(circle at 50% 50%, #83C400 0%, #2d4d00 100%)',
+                }}
+              />
+
+              {/* Blob fluyendo 1 — manchón claro */}
+              <motion.span
+                animate={{ x: [-22, 18, -22], y: [-16, 14, -16] }}
+                transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
+                className='absolute inset-0 rounded-full blur-md'
+                style={{
+                  background:
+                    state === 'error'
+                      ? 'radial-gradient(circle at 30% 30%, #fca5a5 0%, transparent 45%)'
+                      : 'radial-gradient(circle at 30% 30%, #cdf76b 0%, transparent 45%)',
+                }}
+              />
+
+              {/* Blob fluyendo 2 — manchón oscuro */}
+              <motion.span
+                animate={{ x: [16, -14, 16], y: [12, -18, 12] }}
+                transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+                className='absolute inset-0 rounded-full blur-md'
+                style={{
+                  background:
+                    state === 'error'
+                      ? 'radial-gradient(circle at 70% 65%, #450a0a 0%, transparent 40%)'
+                      : 'radial-gradient(circle at 70% 65%, #1a2f00 0%, transparent 40%)',
+                }}
+              />
+
+              {/* Blob fluyendo 3 — acento brillante */}
+              <motion.span
+                animate={{ x: [-12, 24, -12], y: [18, -12, 18] }}
+                transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
+                className='absolute inset-0 rounded-full blur-lg mix-blend-screen'
+                style={{
+                  background:
+                    state === 'error'
+                      ? 'radial-gradient(circle at 50% 50%, #fecaca 0%, transparent 35%)'
+                      : 'radial-gradient(circle at 50% 50%, #bcef5a 0%, transparent 35%)',
+                }}
+              />
+
+              {/* Highlight (top-left) — ilusión de esfera */}
+              <span
+                className='absolute inset-0 rounded-full'
+                style={{
+                  background:
+                    'radial-gradient(circle at 30% 22%, rgba(255,255,255,0.5) 0%, transparent 50%)',
+                }}
+              />
+              {/* Sombra (bottom-right) — ilusión de esfera */}
+              <span
+                className='absolute inset-0 rounded-full'
+                style={{
+                  background:
+                    'radial-gradient(circle at 70% 85%, rgba(0,0,0,0.5) 0%, transparent 55%)',
+                }}
+              />
+
+              {/* Icono */}
+              <span className={`relative z-10 ${state === 'error' ? 'text-white' : 'text-black/90'}`}>
+                {state === 'connecting' ? (
+                  <Loader2 className='w-8 h-8 animate-spin' strokeWidth={2.2} />
+                ) : state === 'error' ? (
+                  <AlertCircle className='w-8 h-8' strokeWidth={2.2} />
+                ) : isLive ? (
+                  <MicOff className='w-8 h-8' strokeWidth={2.2} />
+                ) : (
+                  <Mic className='w-8 h-8' strokeWidth={2.2} />
+                )}
+              </span>
             </motion.button>
           </div>
 
@@ -278,7 +360,7 @@ export const ChatPanel = ({ onClose }: ChatPanelProps) => {
         {/* Transcript */}
         <div
           ref={transcriptRef}
-          className='flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-2.5 border-t border-white/5'
+          className='flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-2.5 border-t border-white/5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
         >
           {transcript.length === 0 ? (
             <div className='flex-1 flex items-center justify-center'>

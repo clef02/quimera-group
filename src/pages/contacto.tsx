@@ -139,6 +139,13 @@ export const ContactoPage = () => {
       <Navbar />
       <div className='bg-[#050505] text-white grain relative overflow-x-clip'>
 
+        {/* Glows ambientales verdes */}
+        <div className='absolute top-[8%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
+        <div className='absolute top-[28%] -right-40 w-160 h-160 bg-[#83C400]/10 rounded-full blur-[200px] pointer-events-none'></div>
+        <div className='absolute top-[50%] left-1/4 w-128 h-128 bg-[#83C400]/8 rounded-full blur-[180px] pointer-events-none'></div>
+        <div className='absolute top-[72%] -right-32 w-144 h-144 bg-[#83C400]/10 rounded-full blur-[180px] pointer-events-none'></div>
+        <div className='absolute top-[90%] -left-32 w-136 h-136 bg-[#83C400]/9 rounded-full blur-[170px] pointer-events-none'></div>
+
         {/* ========== HERO ========== */}
         <section className='relative min-h-screen px-6 md:px-12 lg:px-16 pt-32 md:pt-40 pb-16 overflow-hidden flex flex-col'>
           <div className='absolute top-0 -right-32 w-[40vw] h-[40vw] bg-[#83C400]/15 rounded-full blur-[180px] pointer-events-none'></div>

@@ -5,8 +5,10 @@ import { FooterHome } from "../components/footerHome"
 import RotatingText from "../components/RotatingText"
 import { FlowingMenuRow } from "../components/FlowingMenuRow"
 import { CountUp } from "../components/CountUp"
+import { ProjectSheet, type Project } from "../components/ProjectSheet"
+import { findProject } from "../data/projects"
 import { Compass, Wand2, Code2, TrendingUp } from "lucide-react"
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import quimeraImg from "../assets/quimera.png"
@@ -33,6 +35,8 @@ const sectionColors = [
 ]
 
 export const HomePage = () => {
+
+    const [selectedProject, setSelectedProject] = useState<Project | null>(null)
 
     const mainRef = useRef<HTMLDivElement>(null)
     const sectionsRef = useRef<HTMLDivElement[]>([])
@@ -232,8 +236,10 @@ export const HomePage = () => {
     return (
     <>
         <div ref={mainRef} className='bg-[#050505] relative overflow-x-clip grain'>
-            {/* Glow sutil único */}
-            <div className='absolute top-[10%] left-1/2 -translate-x-1/2 w-150 h-150 bg-[#83C400]/10 rounded-full blur-[160px] pointer-events-none'></div>
+            {/* Glow ambiental hero */}
+            <div className='absolute top-[5%] left-1/2 -translate-x-1/2 w-160 h-160 bg-[#83C400]/15 rounded-full blur-[160px] pointer-events-none'></div>
+            <div className='absolute top-[20%] -left-40 w-128 h-128 bg-[#83C400]/12 rounded-full blur-[160px] pointer-events-none'></div>
+            <div className='absolute top-[35%] -right-40 w-136 h-136 bg-[#83C400]/10 rounded-full blur-[170px] pointer-events-none'></div>
             <Navbar />
             <div ref={(el) => { addSection(el); heroRef.current = el }} className='h-screen sticky top-0 flex items-center justify-center overflow-hidden'>
 
@@ -316,7 +322,17 @@ export const HomePage = () => {
             </div>
 
             {/* Contenedor de todo lo que se apila sobre el hero */}
-            <div className='relative z-10 bg-[#050505]'>
+            <div className='relative z-10 bg-[#050505] overflow-hidden'>
+
+            {/* Glows ambientales distribuidos en el contenido */}
+            <div className='absolute top-[8%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
+            <div className='absolute top-[22%] -right-40 w-160 h-160 bg-[#83C400]/10 rounded-full blur-[200px] pointer-events-none'></div>
+            <div className='absolute top-[38%] left-1/4 w-128 h-128 bg-[#83C400]/8 rounded-full blur-[180px] pointer-events-none'></div>
+            <div className='absolute top-[52%] -right-32 w-144 h-144 bg-[#83C400]/10 rounded-full blur-[180px] pointer-events-none'></div>
+            <div className='absolute top-[68%] -left-32 w-136 h-136 bg-[#83C400]/9 rounded-full blur-[190px] pointer-events-none'></div>
+            <div className='absolute top-[82%] right-1/4 w-128 h-128 bg-[#83C400]/12 rounded-full blur-[170px] pointer-events-none'></div>
+            <div className='absolute top-[92%] left-1/3 w-120 h-120 bg-[#83C400]/10 rounded-full blur-[160px] pointer-events-none'></div>
+
 
             {/* Sección Social Proof - logos clientes */}
 
@@ -437,14 +453,16 @@ export const HomePage = () => {
                     desc: "Chatbot de atención y venta que muestra catálogo, registra pedidos y sincroniza con Lovable."
                   },
                   {
-                    img: asset("src/assets/branding/portada-dudu.jpeg"),
+                    img: asset("src/assets/branding/portada-dudu.jpg"),
                     num: "04",
                     category: "Branding",
                     year: "2026",
                     title: "Dudu Service",
                     desc: "Identidad visual y sistema de marca."
                   },
-                ].map((project, i) => (
+                ].map((project, i) => {
+                  const fullProject = findProject(project.title, project.category)
+                  return (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, y: 40 }}
@@ -452,10 +470,11 @@ export const HomePage = () => {
                     viewport={{ once: true, margin: "-100px" }}
                     transition={{ duration: 0.6, delay: i * 0.1 }}
                   >
-                    <Link
-                      to='/proyectos'
+                    <button
+                      type='button'
+                      onClick={() => fullProject && setSelectedProject(fullProject)}
                       data-cursor="ver"
-                      className='relative rounded-2xl overflow-hidden group cursor-pointer aspect-[4/3.4] block'
+                      className='relative rounded-2xl overflow-hidden group cursor-pointer aspect-[4/3.4] block w-full text-left'
                     >
                       {project.video ? (
                         <video
@@ -485,9 +504,10 @@ export const HomePage = () => {
                         <h3 className='text-white text-3xl title leading-tight'>{project.title}</h3>
                         <p className='text-white/60 text-sm mt-3 max-w-md'>{project.desc}</p>
                       </div>
-                    </Link>
+                    </button>
                   </motion.div>
-                ))}
+                  )
+                })}
               </div>
 
               {/* CTA Ver todos */}
@@ -936,6 +956,9 @@ export const HomePage = () => {
             <FooterHome />
             </div>
           </div>
+
+          {/* Sheet del proyecto seleccionado — mismo patrón que en /proyectos */}
+          <ProjectSheet project={selectedProject} onClose={() => setSelectedProject(null)} />
         </>
     )
 }

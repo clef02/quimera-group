@@ -1,4 +1,4 @@
-import { Instagram, Linkedin } from "lucide-react"
+import { Instagram, Linkedin, Facebook } from "lucide-react"
 import { Link } from "react-router"
 
 export const FooterHome = () => {
@@ -34,11 +34,14 @@ export const FooterHome = () => {
                         ))}
                     </ul>
                     <div className="flex flex-col gap-3 h-fit">
-                        <a href="#" aria-label="Instagram" className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#83C400] hover:border-[#83C400] hover:text-black transition-all">
+                        <a href="https://www.instagram.com/quimera_marketing/" target="_blank" rel="noreferrer" aria-label="Instagram" className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#83C400] hover:border-[#83C400] hover:text-black transition-all">
                             <Instagram className="w-5 h-5" />
                         </a>
-                        <a href="#" aria-label="LinkedIn" className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#83C400] hover:border-[#83C400] hover:text-black transition-all">
+                        <a href="https://www.linkedin.com/company/quimeramarketing/posts/?feedView=all" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#83C400] hover:border-[#83C400] hover:text-black transition-all">
                             <Linkedin className="w-5 h-5" />
+                        </a>
+                        <a href="https://www.facebook.com/Marketing.Quimera/" target="_blank" rel="noreferrer" aria-label="Facebook" className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#83C400] hover:border-[#83C400] hover:text-black transition-all">
+                            <Facebook className="w-5 h-5" />
                         </a>
                     </div>
                 </div>

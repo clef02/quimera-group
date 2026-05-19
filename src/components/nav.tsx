@@ -1,161 +1,303 @@
-import { Link } from 'react-router'
-import { motion, AnimatePresence } from 'motion/react'
-import { Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import footerLogo from '../assets/footer-logo85 1.png'
 
-const MENU_ITEMS = [
+const PRIMARY_LINKS = [
+  { label: 'Inicio', to: '/' },
   { label: 'Servicios', to: '/services' },
   { label: 'Proyectos', to: '/proyectos' },
   { label: 'Nosotros', to: '/nosotros' },
   { label: 'Contacto', to: '/contacto' },
 ]
 
+const SECONDARY_LINKS = [
+  { label: 'Agendar llamada', href: '#contacto' },
+  { label: 'WhatsApp', href: 'https://wa.me/59170000000' },
+  { label: 'Email', href: 'mailto:hola@quimera.com' },
+]
+
+const SOCIALS = [
+  { label: 'Instagram', href: 'https://www.instagram.com/quimera_marketing/' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/quimeramarketing/posts/?feedView=all' },
+  { label: 'Facebook', href: 'https://www.facebook.com/Marketing.Quimera/' },
+]
+
+const LEGAL = [
+  { label: 'Privacidad', href: '#' },
+  { label: 'Términos', href: '#' },
+  { label: 'Cookies', href: '#' },
+]
+
 export const Navbar = () => {
   const [open, setOpen] = useState(false)
+  const isAnimatingRef = useRef(false)
+  const tlRef = useRef<gsap.core.Timeline | null>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const navItemsRef = useRef<HTMLDivElement>(null)
+  const location = useLocation()
 
-  // Lock scroll cuando el menú mobile está abierto
+  // Timeline de apertura/cierre
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
+    if (!overlayRef.current || !navItemsRef.current) return
+
+    const bgs = overlayRef.current.querySelectorAll('.nav-bg')
+
+    const tl = gsap.timeline({
+      paused: true,
+      onComplete: () => {
+        isAnimatingRef.current = false
+      },
+      onReverseComplete: () => {
+        const lines = overlayRef.current?.querySelectorAll('.nav-link-line')
+        if (lines) gsap.set(lines, { y: '100%' })
+        isAnimatingRef.current = false
+      },
+    })
+
+    tl.to(bgs, {
+      scaleY: 1,
+      duration: 0.75,
+      stagger: 0.1,
+      ease: 'power3.inOut',
+    })
+
+    tl.to(
+      navItemsRef.current,
+      {
+        clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
+        duration: 0.75,
+        ease: 'power3.inOut',
+      },
+      '-=0.6',
+    )
+
+    tlRef.current = tl
+
+    return () => {
+      tl.kill()
     }
+  }, [])
+
+  // Lock scroll cuando el menú está abierto
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
   }, [open])
 
+  // Cerrar overlay al cambiar de ruta
+  const prevPath = useRef(location.pathname)
+  useEffect(() => {
+    if (prevPath.current !== location.pathname && open) {
+      tlRef.current?.reverse()
+      setOpen(false)
+    }
+    prevPath.current = location.pathname
+  }, [location.pathname, open])
+
+  const handleToggle = () => {
+    if (isAnimatingRef.current || !tlRef.current || !overlayRef.current) return
+    isAnimatingRef.current = true
+
+    if (!open) {
+      tlRef.current.play()
+      const lines = overlayRef.current.querySelectorAll('.nav-link-line')
+      gsap.fromTo(
+        lines,
+        { y: '100%' },
+        {
+          y: '0%',
+          duration: 0.75,
+          stagger: 0.05,
+          ease: 'power3.out',
+          delay: 0.85,
+        },
+      )
+    } else {
+      tlRef.current.reverse()
+    }
+
+    setOpen(!open)
+  }
+
+  const closeIfOpen = () => {
+    if (open) handleToggle()
+  }
+
   return (
-    <header className='w-full absolute top-0 left-0 right-0 z-50'>
-      <motion.nav
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className='relative z-50 flex items-center justify-between px-6 md:px-16 py-6 md:py-8'
-      >
-        {/* Logo */}
-        <Link to='/' className='flex items-center group' onClick={() => setOpen(false)}>
-          <img
-            src={footerLogo}
-            alt='Quimera'
-            className={`h-9 md:h-10 transition-[filter] duration-300 ${
-              open ? 'brightness-0' : ''
-            }`}
-          />
+    <>
+      {/* Top bar estático arriba: logo + toggler */}
+      <nav className='absolute top-0 left-0 right-0 w-full flex justify-between items-center p-4 z-[60]'>
+        <Link to='/' className='p-4 cursor-pointer' onClick={closeIfOpen}>
+          <img src={footerLogo} alt='Quimera' className='h-10 w-auto' />
         </Link>
 
-        {/* Menu desktop */}
-        <div className='hidden md:flex items-center gap-12'>
-          {MENU_ITEMS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className='text-white text-lg font-medium hover:text-[#83C400] transition-colors cursor-pointer'
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-
-        {/* Hamburger mobile */}
         <button
-          onClick={() => setOpen(!open)}
-          className={`md:hidden w-11 h-11 flex items-center justify-center transition-colors cursor-pointer ${
-            open ? 'text-black' : 'text-white'
-          }`}
+          onClick={handleToggle}
+          className='nav-toggler p-4 flex flex-col items-center justify-center gap-[5px] cursor-pointer bg-transparent border-0'
           aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={open}
         >
-          <AnimatePresence mode='wait' initial={false}>
-            {open ? (
-              <motion.span
-                key='close'
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-              >
-                <X className='w-7 h-7' strokeWidth={2.5} />
-              </motion.span>
-            ) : (
-              <motion.span
-                key='menu'
-                initial={{ rotate: 90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: -90, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-              >
-                <Menu className='w-7 h-7' strokeWidth={2.5} />
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <span
+            className='block w-10 h-0.5 origin-center'
+            style={{
+              backgroundColor: '#fff',
+              transition: 'transform 0.4s ease',
+              transform: open
+                ? 'translateY(3.5px) rotate(45deg) scaleX(0.75)'
+                : 'none',
+            }}
+          />
+          <span
+            className='block w-10 h-0.5 origin-center'
+            style={{
+              backgroundColor: '#fff',
+              transition: 'transform 0.4s ease',
+              transform: open
+                ? 'translateY(-3.5px) rotate(-45deg) scaleX(0.75)'
+                : 'none',
+            }}
+          />
         </button>
-      </motion.nav>
+      </nav>
 
-      {/* Overlay mobile full-screen — verde Quimera */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key='mobile-menu'
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className='fixed inset-0 z-40 bg-[#83C400] md:hidden flex flex-col'
-          >
-            {/* Spacer arriba para no chocar con el header */}
-            <div className='h-24'></div>
+      {/* Overlay menu — solo llega hasta la mitad */}
+      <div
+        ref={overlayRef}
+        className='fixed top-0 left-0 w-full pointer-events-none z-50'
+        style={{ height: '50svh' }}
+      >
+        {/* 4 capas de fondo que animan en cascada */}
+        <div
+          className='nav-bg absolute top-0 left-0 w-full h-full'
+          style={{
+            backgroundColor: '#1a1a1a',
+            transform: 'scaleY(0)',
+            transformOrigin: 'top',
+            willChange: 'transform',
+            zIndex: -1,
+          }}
+        />
+        <div
+          className='nav-bg absolute top-0 left-0 w-full h-full'
+          style={{
+            backgroundColor: '#050505',
+            transform: 'scaleY(0)',
+            transformOrigin: 'top',
+            willChange: 'transform',
+            zIndex: -1,
+          }}
+        />
+        <div
+          className='nav-bg absolute top-0 left-0 w-full h-full'
+          style={{
+            backgroundColor: '#5a8a00',
+            transform: 'scaleY(0)',
+            transformOrigin: 'top',
+            willChange: 'transform',
+            zIndex: -1,
+          }}
+        />
+        <div
+          className='nav-bg absolute top-0 left-0 w-full h-full'
+          style={{
+            backgroundColor: '#83C400',
+            transform: 'scaleY(0)',
+            transformOrigin: 'top',
+            willChange: 'transform',
+            zIndex: -1,
+          }}
+        />
 
-            {/* Menu items */}
-            <nav className='flex-1 flex flex-col justify-center px-8'>
-              {MENU_ITEMS.map((item, i) => (
-                <motion.div
-                  key={item.to}
-                  initial={{ opacity: 0, x: -40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -40 }}
-                  transition={{
-                    delay: 0.15 + i * 0.08,
-                    duration: 0.55,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className='border-b border-black/15 last:border-b-0'
+        {/* Contenido del menú */}
+        <div
+          ref={navItemsRef}
+          className='relative flex flex-col md:flex-row gap-8 md:gap-12 px-8 md:px-24 py-20 md:py-24 pointer-events-auto justify-center md:justify-start h-full'
+          style={{
+            backgroundColor: '#83C400',
+            clipPath: 'polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)',
+            willChange: 'clip-path',
+          }}
+        >
+          {/* Col 1: socials + legal */}
+          <div className='hidden md:flex flex-col justify-between gap-8 md:flex-[2]'>
+            <div className='flex flex-col gap-1.5'>
+              {SOCIALS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target='_blank'
+                  rel='noreferrer'
+                  className='block text-white text-xl font-normal leading-tight overflow-hidden hover:opacity-60 transition-opacity'
                 >
-                  <Link
-                    to={item.to}
-                    onClick={() => setOpen(false)}
-                    className='text-black title uppercase tracking-tight leading-none block py-6 hover:opacity-60 transition-opacity'
-                    style={{ fontSize: 'clamp(2.5rem, 13vw, 5rem)' }}
+                  <span
+                    className='nav-link-line inline-block'
+                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
                   >
-                    {item.label}
-                  </Link>
-                </motion.div>
+                    {s.label}
+                  </span>
+                </a>
               ))}
-            </nav>
+            </div>
+            <div className='flex flex-col gap-1.5'>
+              {LEGAL.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  className='block text-white/60 text-sm font-normal leading-tight overflow-hidden hover:text-white transition-colors'
+                >
+                  <span
+                    className='nav-link-line inline-block'
+                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
+                  >
+                    {l.label}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
 
-            {/* Footer info */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ delay: 0.55, duration: 0.4 }}
-              className='px-8 pb-10 flex flex-col gap-3'
-            >
-              <a
-                href='mailto:hola@quimera.com'
-                className='text-black/80 hover:text-black text-sm font-medium transition-colors'
-              >
-                hola@quimera.com
-              </a>
-              <div className='flex items-center justify-between text-black/60 text-[10px] uppercase tracking-[0.3em]'>
-                <span>Bolivia · LATAM</span>
-                <span>2026 · Quimera</span>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+          {/* Col 2: primary + secondary */}
+          <div className='flex flex-col md:flex-row md:justify-between gap-10 md:gap-12 md:flex-[4]'>
+            <div className='flex flex-col gap-0.5'>
+              {PRIMARY_LINKS.map((p) => (
+                <Link
+                  key={p.to}
+                  to={p.to}
+                  onClick={closeIfOpen}
+                  className='block text-white font-normal leading-[1.15] tracking-tight overflow-hidden hover:opacity-70 transition-opacity'
+                  style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
+                >
+                  <span
+                    className='nav-link-line inline-block'
+                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
+                  >
+                    {p.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <div className='hidden md:flex flex-col gap-1.5'>
+              {SECONDARY_LINKS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  className='block text-white text-xl font-normal leading-tight overflow-hidden hover:opacity-60 transition-opacity'
+                >
+                  <span
+                    className='nav-link-line inline-block'
+                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
+                  >
+                    {s.label}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
   )
 }

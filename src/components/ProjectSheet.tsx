@@ -157,8 +157,13 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                         >
                           <video
                             src={src}
+                            ref={(el) => {
+                              if (el && !el.dataset.muteInit) {
+                                el.muted = true
+                                el.dataset.muteInit = '1'
+                              }
+                            }}
                             autoPlay
-                            muted
                             loop
                             playsInline
                             controls

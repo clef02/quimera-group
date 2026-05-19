@@ -67,7 +67,10 @@ for (const input of videos) {
       '-preset', PRESET,
       '-vf', scaleFilter,
       '-movflags', '+faststart',
-      '-an',
+      // audio: AAC 96 kbps mono — mantiene audio audible con peso mínimo
+      '-c:a', 'aac',
+      '-b:a', '96k',
+      '-ac', '1',
       optimized,
     ], { stdio: ['ignore', 'ignore', 'pipe'] })
 
