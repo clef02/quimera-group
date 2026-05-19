@@ -19,44 +19,8 @@ const STATUS_TEXT: Record<AgentState, { primary: string; secondary: string }> = 
   error: { primary: 'Error de conexión', secondary: 'Tocá para reintentar' },
 }
 
-const PAGE_CONTEXTS: Record<string, { greeting: string; context: string }> = {
-  '/': {
-    greeting:
-      'Hola, soy el asistente de Quimera. Veo que estás en el inicio — contame, ¿qué problema del negocio te trajo por acá?',
-    context:
-      'El visitante está en la HOME del sitio (la página de inicio). Es una primera visita típica. Arrancá detectando el dolor real, no preguntes qué servicio busca.',
-  },
-  '/services': {
-    greeting:
-      'Hola, vi que estás mirando la página de servicios. Decime, ¿qué problema querés resolver?',
-    context:
-      'El visitante está en la página de SERVICIOS. Está evaluando qué contratar pero saltate la lista de servicios y andá directo al dolor concreto. Pregunta qué le pasa, no qué necesita.',
-  },
-  '/proyectos': {
-    greeting:
-      'Hola, ¿revisando los proyectos? Contame, ¿qué proyecto traés en mente?',
-    context:
-      'El visitante está en la página de PROYECTOS (el portfolio). Probablemente tiene un proyecto definido o quiere referencias de casos. Indagá qué tipo de negocio tiene y qué problema lo trajo.',
-  },
-  '/nosotros': {
-    greeting:
-      'Hola, veo que estás conociendo al equipo. ¿Qué te trajo a Quimera hoy?',
-    context:
-      'El visitante está en la página NOSOTROS (sobre el equipo). Probablemente está validando confianza antes de avanzar. Detectá el dolor y movelo a hablar con el equipo concreto.',
-  },
-  '/contacto': {
-    greeting:
-      'Hola, llegaste hasta la página de contacto. ¿Qué necesitás que resolvamos?',
-    context:
-      'El visitante está en la página de CONTACTO — alta intención de avanzar. Saltate las preguntas largas, detectá el dolor en 1-2 turnos y abrí el formulario rápido.',
-  },
-}
-
-const DEFAULT_PAGE = PAGE_CONTEXTS['/']
-
 export const ChatPanel = ({ onClose }: ChatPanelProps) => {
   const location = useLocation()
-  const pageInfo = PAGE_CONTEXTS[location.pathname] ?? DEFAULT_PAGE
 
   const {
     state,
@@ -71,10 +35,7 @@ export const ChatPanel = ({ onClose }: ChatPanelProps) => {
     restart,
     submitLeadForm,
     cancelLeadForm,
-  } = useVoiceAgent({
-    greeting: pageInfo.greeting,
-    pageContext: pageInfo.context,
-  })
+  } = useVoiceAgent({ page: location.pathname })
 
   const transcriptRef = useRef<HTMLDivElement>(null)
 
