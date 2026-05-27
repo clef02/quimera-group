@@ -1,7 +1,8 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import { HomePage } from "../pages/home";
 import { Layout } from "../components/Layout";
+import { NotFoundPage } from "../pages/notFound";
 
 const ServicesPage = lazy(() =>
     import("../pages/services").then((m) => ({ default: m.ServicesPage }))
@@ -25,13 +26,16 @@ const lazyRoute = (Page: React.ComponentType) => (
 export const router = createBrowserRouter([
     {
         element: <Layout />,
+        // errorElement: si una ruta lanza (incluyendo 404 de loader/action),
+        // se renderiza la página de NotFound en vez del error crudo de RR.
+        errorElement: <NotFoundPage />,
         children: [
             {
                 path: "/",
                 element: <HomePage />,
             },
             {
-                path: "/services",
+                path: "/servicios",
                 element: lazyRoute(ServicesPage),
             },
             {
@@ -46,6 +50,15 @@ export const router = createBrowserRouter([
                 path: "/contacto",
                 element: lazyRoute(ContactoPage),
             },
+
+            // Redirects de rutas en inglés al equivalente en español.
+            // Cubre la navegación JS — el 301 real lo hace Vercel en vercel.json.
+            { path: "/services", element: <Navigate to="/servicios" replace /> },
+            { path: "/projects", element: <Navigate to="/proyectos" replace /> },
+            { path: "/contact", element: <Navigate to="/contacto" replace /> },
+
+            // Catch-all: cualquier ruta desconocida cae en la página 404.
+            { path: "*", element: <NotFoundPage /> },
         ],
     },
 ])

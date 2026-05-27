@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
+import { PageMeta } from "../components/PageMeta"
 import { ProjectSheet, type Project } from "../components/ProjectSheet"
 import { motion, AnimatePresence } from "motion/react"
 import { ArrowUpRight, X } from "lucide-react"
@@ -40,6 +41,11 @@ export const ProyectosPage = () => {
 
   return (
     <>
+      <PageMeta
+        title='Proyectos | Quimera Group'
+        description='Casos reales de marcas que escalaron con nuestra metodología. Resultados, estrategia y ejecución sobre la mesa.'
+        path='/proyectos'
+      />
       <Navbar />
       <div className='bg-[#050505] text-white grain relative overflow-x-clip min-h-screen'>
 

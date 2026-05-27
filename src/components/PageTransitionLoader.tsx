@@ -8,7 +8,7 @@ interface PageTransitionLoaderProps {
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'Marketing',
-  '/services': 'Servicios',
+  '/servicios': 'Servicios',
   '/proyectos': 'Proyectos',
   '/nosotros': 'Nosotros',
   '/contacto': 'Contacto',

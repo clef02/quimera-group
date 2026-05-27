@@ -5,7 +5,7 @@ import footerLogo from '../assets/footer-logo85 1.png'
 
 const PRIMARY_LINKS = [
   { label: 'Inicio', to: '/' },
-  { label: 'Servicios', to: '/services' },
+  { label: 'Servicios', to: '/servicios' },
   { label: 'Proyectos', to: '/proyectos' },
   { label: 'Nosotros', to: '/nosotros' },
   { label: 'Contacto', to: '/contacto' },
@@ -13,7 +13,7 @@ const PRIMARY_LINKS = [
 
 const SECONDARY_LINKS = [
   { label: 'Agendar llamada', href: '#contacto' },
-  { label: 'WhatsApp', href: 'https://wa.me/59170000000' },
+  { label: 'WhatsApp', href: 'https://wa.me/59177314890' },
   { label: 'Email', href: 'mailto:hola@quimera.com' },
 ]
 

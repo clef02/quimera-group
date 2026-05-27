@@ -2,6 +2,7 @@ import { motion } from "motion/react"
 import { Link } from "react-router"
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
+import { PageMeta } from "../components/PageMeta"
 import RotatingText from "../components/RotatingText"
 import { FlowingMenuRow } from "../components/FlowingMenuRow"
 import { CountUp } from "../components/CountUp"
@@ -235,6 +236,11 @@ export const HomePage = () => {
 
     return (
     <>
+        <PageMeta
+            title='Quimera Group | Consultora Estratégica - Bolivia'
+            description='Marketing, desarrollo web y automatización con IA. Consultora estratégica desde Bolivia para LATAM. Llevamos negocios al próximo nivel con estrategia, datos y ejecución.'
+            path='/'
+        />
         <div ref={mainRef} className='bg-[#050505] relative overflow-x-clip grain'>
             {/* Glow ambiental hero */}
             <div className='absolute top-[5%] left-1/2 -translate-x-1/2 w-160 h-160 bg-[#83C400]/15 rounded-full blur-[160px] pointer-events-none'></div>
@@ -295,7 +301,7 @@ export const HomePage = () => {
                 {/* Eyebrow */}
                 <div className='flex items-center gap-2'>
                   <span className='w-2 h-2 rounded-full bg-[#83C400] animate-pulse'></span>
-                  <span className='text-white/60 text-[11px] tracking-[0.3em] uppercase'>Agencia digital · Bolivia</span>
+                  <span className='text-white/60 text-[11px] tracking-[0.3em] uppercase'>Consultora estratégica · Bolivia</span>
                 </div>
 
                 {/* Subtítulo - qué hacen + para quién */}
@@ -321,8 +327,11 @@ export const HomePage = () => {
 
             </div>
 
-            {/* Contenedor de todo lo que se apila sobre el hero */}
-            <div className='relative z-10 bg-[#050505] overflow-hidden'>
+            {/* Contenedor de todo lo que se apila sobre el hero.
+                overflow-x-clip (NO overflow-hidden) — necesario para que los glows
+                ambientales (-left-40/-right-40) no rompan el ancho, pero sin crear
+                scroll-container que rompa el `lg:sticky` de la sección Método. */}
+            <div className='relative z-10 bg-[#050505] overflow-x-clip'>
 
             {/* Glows ambientales distribuidos en el contenido */}
             <div className='absolute top-[8%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
@@ -364,10 +373,10 @@ export const HomePage = () => {
                 transition={{ duration: 0.7 }}
               >
                 <h2 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2rem, 3.8vw, 3.75rem)' }}>
-                  Cinco años construyendo<br />marcas que <span className='text-[#83C400]'>no improvisan</span>.
+                  Más de 100 empresas<br />han <span className='text-[#83C400]'>confiado en nosotros</span>.
                 </h2>
                 <p className='text-white/60 text-base leading-relaxed max-w-md md:justify-self-end'>
-                  Trabajamos con fundadores, CMOs y equipos de marketing que necesitan resultados medibles, no promesas. Cada proyecto se mide en clientes nuevos, ventas y horas que tu equipo recupera.
+                  Más de 100 proyectos ejecutados en Bolivia y LATAM. Resultados medibles, no promesas.
                 </p>
               </motion.div>
 
@@ -557,17 +566,17 @@ export const HomePage = () => {
               <div className='flex flex-col'>
                 {[
                   {
-                    title: "Webs que convierten",
+                    title: "Desarrollo Web",
                     image: asset("src/assets/web.jpg"),
                     tags: ["Landing Pages", "E-commerce", "UI/UX", "Velocidad"]
                   },
                   {
-                    title: "Anuncios que venden",
+                    title: "Publicidad Digital (Google · Meta · TikTok)",
                     image: asset("src/assets/ads.jpg"),
                     tags: ["Google Ads", "Meta Ads", "Optimización", "ROI"]
                   },
                   {
-                    title: "Contenido que conecta",
+                    title: "Gestión de Contenido y Redes",
                     image: asset("src/assets/redes.jpg"),
                     tags: ["Estrategia", "Community", "Reportes", "Calendarios"]
                   },
@@ -577,7 +586,7 @@ export const HomePage = () => {
                     tags: ["Chatbots", "Flujos", "CRM", "Integraciones"]
                   },
                   {
-                    title: "Marca memorable",
+                    title: "Identidad de Marca",
                     image: asset("src/assets/redes.jpg"),
                     tags: ["Logo", "Sistema Visual", "Tono de Voz", "Brand Book"]
                   },
@@ -631,10 +640,10 @@ export const HomePage = () => {
                     <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>Empezá hoy</span>
                   </div>
                   <h3 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)' }}>
-                    ¿Listo para que tu<br />negocio escale solo?
+                    ¿Listo para construir<br />un sistema que escale?
                   </h3>
                   <p className='text-white/60 text-sm max-w-md'>
-                    15 minutos. Sin compromiso. Te decimos exactamente qué necesita tu negocio para crecer.
+                    15 minutos. Sin compromiso. Analizamos tu negocio y construimos juntos el plan.
                   </p>
                 </div>
 
@@ -886,10 +895,10 @@ export const HomePage = () => {
               {/* Stats: 4 columnas con números enormes + dividers verticales */}
               <div className='grid grid-cols-2 md:grid-cols-4 border-t border-white/10'>
                 {[
-                  { num: '+50', label: 'Proyectos' },
+                  { num: '+100', label: 'Proyectos' },
                   { num: '98%', label: 'Satisfacción' },
-                  { num: '+30', label: 'Marcas' },
-                  { num: '3×', label: 'Crecimiento' },
+                  { num: '+50', label: 'Marcas' },
+                  { num: '+100%', label: 'Crecimiento' },
                 ].map((stat, i) => (
                   <motion.div
                     key={i}
@@ -900,7 +909,7 @@ export const HomePage = () => {
                     transition={{ duration: 0.6, delay: i * 0.1 }}
                   >
                     <span className='text-white/30 text-[11px] tracking-[0.3em]'>0{i + 1}</span>
-                    <h3 className='text-white title leading-[0.85] tabular-nums' style={{ fontSize: 'clamp(4rem, 11vw, 13rem)' }}>
+                    <h3 className='text-white title leading-[0.85] tabular-nums' style={{ fontSize: 'clamp(3rem, 8vw, 9rem)' }}>
                       <CountUp value={stat.num} delay={i * 0.1} />
                     </h3>
                     <p className='text-white/50 text-xs uppercase tracking-[0.25em] mt-auto'>{stat.label}</p>

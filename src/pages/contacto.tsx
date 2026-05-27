@@ -1,8 +1,10 @@
-import { useState, useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
+import { PageMeta } from "../components/PageMeta"
+import { QualificationWizard } from "../components/QualificationWizard"
 import { motion } from "motion/react"
-import { ArrowUpRight, Mail, MessageCircle, Calendar, Clock, Check } from "lucide-react"
+import { ArrowUpRight, Mail, MessageCircle, Calendar, Clock } from "lucide-react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import quimeraizImg from "../assets/quimeraiz.png"
@@ -22,8 +24,8 @@ const methods = [
     icon: MessageCircle,
     label: 'WhatsApp',
     desc: 'Respuesta inmediata. La forma más rápida de empezar.',
-    cta: '+591 700 00 000',
-    href: 'https://wa.me/59170000000',
+    cta: '+591 773 148 90',
+    href: 'https://wa.me/59177314890',
     accent: false,
   },
   {
@@ -43,15 +45,6 @@ const pasos = [
 ]
 
 export const ContactoPage = () => {
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    company: '',
-    need: 'Web',
-    message: '',
-  })
-  const [sent, setSent] = useState(false)
-
   const quimeraRef = useRef<HTMLImageElement>(null)
   const methodsRef = useRef<HTMLDivElement>(null)
   const stepsLineRef = useRef<HTMLDivElement>(null)
@@ -123,19 +116,13 @@ export const ContactoPage = () => {
     }
   }, [])
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Simula envío. En producción acá iría el fetch al backend o servicio.
-    const subject = encodeURIComponent(`Nuevo contacto desde la web — ${form.need}`)
-    const body = encodeURIComponent(
-      `Nombre: ${form.name}\nEmail: ${form.email}\nEmpresa: ${form.company}\nNecesita: ${form.need}\n\nMensaje:\n${form.message}`
-    )
-    window.location.href = `mailto:hola@quimera.com?subject=${subject}&body=${body}`
-    setSent(true)
-  }
-
   return (
     <>
+      <PageMeta
+        title='Contacto | Quimera Group'
+        description='Hablemos del próximo paso. Agendá una llamada de 15 minutos, escribinos por WhatsApp o email. Respondemos en menos de 24hs.'
+        path='/contacto'
+      />
       <Navbar />
       <div className='bg-[#050505] text-white grain relative overflow-x-clip'>
 
@@ -185,7 +172,7 @@ export const ContactoPage = () => {
               </p>
               <div className='flex items-center gap-2 text-white/40 text-[11px] tracking-[0.3em] uppercase'>
                 <Clock className='w-3 h-3' />
-                <span>Lun a Vie · 9 a 19hs (BOT)</span>
+                <span>Lun a Vie · 9 a 19hs (Hora Bolivia)</span>
               </div>
             </div>
           </motion.div>
@@ -260,91 +247,18 @@ export const ContactoPage = () => {
               <div className='flex flex-col gap-6'>
                 <div className='flex items-center gap-3'>
                   <span className='w-2 h-2 rounded-full bg-[#83C400]'></span>
-                  <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>O contanos tu caso</span>
+                  <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>Aplicá a una llamada</span>
                 </div>
                 <h2 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2rem, 3.5vw, 3.5rem)' }}>
-                  Envianos un mensaje<span className='text-[#83C400]'>.</span>
+                  Conozcamos tu negocio<span className='text-[#83C400]'>.</span>
                 </h2>
                 <p className='text-white/60 text-base leading-relaxed'>
-                  Si preferís contarnos los detalles antes de la llamada, completá el formulario y armamos un diagnóstico inicial.
+                  Te hacemos unas preguntas rápidas para preparar un diagnóstico real antes de la llamada. Toma menos de 2 minutos.
                 </p>
               </div>
 
-              {/* Formulario */}
-              <form
-                onSubmit={handleSubmit}
-                className='grid grid-cols-1 md:grid-cols-2 gap-6'
-              >
-            <FormField
-              label='Nombre completo'
-              type='text'
-              required
-              value={form.name}
-              onChange={(v) => setForm({ ...form, name: v })}
-              placeholder='Mateo Vargas'
-            />
-            <FormField
-              label='Email'
-              type='email'
-              required
-              value={form.email}
-              onChange={(v) => setForm({ ...form, email: v })}
-              placeholder='vos@empresa.com'
-            />
-            <FormField
-              label='Empresa (opcional)'
-              type='text'
-              value={form.company}
-              onChange={(v) => setForm({ ...form, company: v })}
-              placeholder='Tu marca'
-            />
-            <div className='flex flex-col gap-2'>
-              <label className='text-white/50 text-[11px] tracking-[0.25em] uppercase'>¿Qué necesitás?</label>
-              <select
-                value={form.need}
-                onChange={(e) => setForm({ ...form, need: e.target.value })}
-                className='bg-white/2 border border-white/10 focus:border-[#83C400]/60 focus:outline-none rounded-xl px-4 py-3 text-white text-sm transition-colors'
-              >
-                <option value='Web'>Web</option>
-                <option value='Anuncios'>Anuncios</option>
-                <option value='Contenido'>Contenido</option>
-                <option value='Automatización con IA'>Automatización con IA</option>
-                <option value='Branding'>Branding</option>
-                <option value='Todo'>Sistema completo</option>
-              </select>
-            </div>
-
-            <div className='md:col-span-2 flex flex-col gap-2'>
-              <label className='text-white/50 text-[11px] tracking-[0.25em] uppercase'>Contanos brevemente</label>
-              <textarea
-                required
-                rows={5}
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-                placeholder='¿Cuál es tu negocio? ¿Qué problema querés resolver? ¿Cuándo necesitás empezar?'
-                className='bg-white/2 border border-white/10 focus:border-[#83C400]/60 focus:outline-none rounded-xl px-4 py-3 text-white text-sm leading-relaxed transition-colors resize-none placeholder:text-white/20'
-              />
-            </div>
-
-            <div className='md:col-span-2 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mt-4'>
-              <span className='text-white/40 text-[11px] tracking-[0.25em] uppercase'>
-                Te respondemos en 24hs
-              </span>
-              <button
-                type='submit'
-                className='group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-4 pl-6 pr-2 rounded-full transition-colors text-sm'
-              >
-                <span>{sent ? 'Mensaje enviado' : 'Enviar mensaje'}</span>
-                <span className='w-9 h-9 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                  {sent ? (
-                    <Check className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors' strokeWidth={2.5} />
-                  ) : (
-                    <ArrowUpRight className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors' strokeWidth={2.5} />
-                  )}
-                </span>
-              </button>
-            </div>
-              </form>
+              {/* Wizard de calificación */}
+              <QualificationWizard />
             </motion.div>
 
             {/* Imagen Quimera al lado del form - completa, sin recortar */}
@@ -432,28 +346,3 @@ export const ContactoPage = () => {
     </>
   )
 }
-
-interface FieldProps {
-  label: string
-  type: string
-  required?: boolean
-  value: string
-  onChange: (v: string) => void
-  placeholder: string
-}
-
-const FormField = ({ label, type, required, value, onChange, placeholder }: FieldProps) => (
-  <div className='flex flex-col gap-2'>
-    <label className='text-white/50 text-[11px] tracking-[0.25em] uppercase'>
-      {label}
-    </label>
-    <input
-      type={type}
-      required={required}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className='bg-white/2 border border-white/10 focus:border-[#83C400]/60 focus:outline-none rounded-xl px-4 py-3 text-white text-sm transition-colors placeholder:text-white/20'
-    />
-  </div>
-)

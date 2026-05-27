@@ -1,6 +1,7 @@
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
 import { PageHero } from "../components/PageHero"
+import { PageMeta } from "../components/PageMeta"
 import { motion, AnimatePresence } from "motion/react"
 import {
   Globe, Target, MessageSquare, Bot, Sparkles,
@@ -82,6 +83,11 @@ export const ServicesPage = () => {
 
   return (
     <>
+      <PageMeta
+        title='Servicios | Quimera Group'
+        description='Marketing, desarrollo web, automatización con IA y publicidad digital. Servicios diseñados para hacer crecer tu negocio con estrategia y datos.'
+        path='/servicios'
+      />
       <Navbar />
       <div className='bg-[#050505] text-white grain relative overflow-x-clip'>
 
@@ -103,7 +109,7 @@ export const ServicesPage = () => {
           subtitle={'Marketing, automatización y desarrollo en un solo sistema.\nSin agencias múltiples. Sin caos.'}
           ctaText='Agendá una llamada gratuita'
           ctaHref='#contacto'
-          marqueeItems={['Webs que convierten', 'Anuncios que venden', 'Contenido que conecta', 'Automatización con IA', 'Marca memorable']}
+          marqueeItems={['Desarrollo Web', 'Publicidad Digital', 'Gestión de Contenido y Redes', 'Automatización con IA', 'Identidad de Marca']}
         />
 
 
@@ -213,7 +219,7 @@ export const ServicesPage = () => {
               {
                 num: '01',
                 icon: Globe,
-                title: 'Webs que convierten',
+                title: 'Desarrollo Web',
                 benefit: 'Cada visita cuenta. Diseñamos para que se conviertan en clientes.',
                 desc: 'Landing pages, e-commerce y sitios corporativos optimizados para velocidad, SEO y conversión. Diseño premium con código limpio que carga rápido en cualquier dispositivo.',
                 deliverables: ['Diseño UI/UX', 'Desarrollo frontend', 'Integración CMS', 'Optimización SEO', 'Velocidad y performance', 'Analítica configurada'],
@@ -223,8 +229,8 @@ export const ServicesPage = () => {
               {
                 num: '02',
                 icon: Target,
-                title: 'Anuncios que venden',
-                benefit: 'Pagás por resultado, no por tráfico vacío.',
+                title: 'Publicidad Digital (Google · Meta · TikTok)',
+                benefit: 'Invertís en resultados reales, no en tráfico vacío.',
                 desc: 'Campañas en Google Ads, Meta y TikTok diseñadas para conversión real. Optimización constante basada en datos, no en suposiciones.',
                 deliverables: ['Estrategia de campañas', 'Creativos y copy', 'Segmentación avanzada', 'A/B testing', 'Optimización de ROAS', 'Reportes mensuales'],
                 image: asset('src/assets/ads.jpg'),
@@ -232,7 +238,7 @@ export const ServicesPage = () => {
               {
                 num: '03',
                 icon: MessageSquare,
-                title: 'Contenido que conecta',
+                title: 'Gestión de Contenido y Redes',
                 benefit: 'Construimos audiencia y la convertimos en ventas.',
                 desc: 'Estrategia de contenido, gestión de redes sociales y producción audiovisual que genera comunidad real y vende mientras dormís.',
                 deliverables: ['Estrategia editorial', 'Calendarios mensuales', 'Diseño de posts', 'Community management', 'Producción de video', 'Reportes de engagement'],
@@ -251,7 +257,7 @@ export const ServicesPage = () => {
               {
                 num: '05',
                 icon: Sparkles,
-                title: 'Marca memorable',
+                title: 'Identidad de Marca',
                 benefit: 'Que te elijan, te recuerden y vuelvan.',
                 desc: 'Identidad visual completa, sistema de marca y comunicación que diferencia, posiciona y construye valor a largo plazo.',
                 deliverables: ['Logo y sistema visual', 'Brand book completo', 'Tono de voz', 'Aplicaciones', 'Mockups y assets', 'Guidelines de uso'],

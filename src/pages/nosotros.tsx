@@ -1,6 +1,7 @@
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
 import { PageHero } from "../components/PageHero"
+import { PageMeta } from "../components/PageMeta"
 import { CountUp } from "../components/CountUp"
 import { motion } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
@@ -40,14 +41,19 @@ const equipo = [
 
 const stats = [
   { num: '5', label: 'Años activos' },
-  { num: '+50', label: 'Empresas' },
-  { num: '12', label: 'Equipo' },
+  { num: '+100', label: 'Empresas' },
+  { num: '6', label: 'Equipo' },
   { num: '3', label: 'Países' },
 ]
 
 export const NosotrosPage = () => {
   return (
     <>
+      <PageMeta
+        title='Nosotros | Quimera Group'
+        description='El equipo y la metodología detrás de Quimera Group. Cómo trabajamos, en qué creemos, y por qué desde Bolivia para todo LATAM.'
+        path='/nosotros'
+      />
       <Navbar />
       <div className='bg-[#050505] text-white grain relative overflow-x-clip'>
 

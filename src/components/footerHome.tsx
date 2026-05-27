@@ -3,7 +3,7 @@ import { Link } from "react-router"
 
 export const FooterHome = () => {
     const menu = [
-        { label: "Servicios", to: "/services" },
+        { label: "Servicios", to: "/servicios" },
         { label: "Proyectos", to: "/proyectos" },
         { label: "Nosotros", to: "/nosotros" },
         { label: "Método", to: "/nosotros" },
