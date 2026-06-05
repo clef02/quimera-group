@@ -17,8 +17,8 @@ export const FooterHome = () => {
                 <div className="flex flex-col gap-1 text-white">
                     <span className="title font-bold text-lg">Quimera Group S.A.</span>
                     <span className="text-white/80">Bolivia</span>
-                    <a href="mailto:hola@quimera.com" className="text-white/80 hover:text-[#83C400] transition-colors w-fit">
-                        hola@quimera.com
+                    <a href="mailto:gerencia@groupquimera.com" className="text-white/80 hover:text-[#83C400] transition-colors w-fit">
+                        gerencia@groupquimera.com
                     </a>
                 </div>
 

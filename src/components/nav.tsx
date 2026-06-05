@@ -14,7 +14,7 @@ const PRIMARY_LINKS = [
 const SECONDARY_LINKS = [
   { label: 'Agendar llamada', href: '#contacto' },
   { label: 'WhatsApp', href: 'https://wa.me/59177314890' },
-  { label: 'Email', href: 'mailto:hola@quimera.com' },
+  { label: 'Email', href: 'mailto:gerencia@groupquimera.com' },
 ]
 
 const SOCIALS = [
@@ -49,8 +49,6 @@ export const Navbar = () => {
         isAnimatingRef.current = false
       },
       onReverseComplete: () => {
-        const lines = overlayRef.current?.querySelectorAll('.nav-link-line')
-        if (lines) gsap.set(lines, { y: '100%' })
         isAnimatingRef.current = false
       },
     })
@@ -103,18 +101,6 @@ export const Navbar = () => {
 
     if (!open) {
       tlRef.current.play()
-      const lines = overlayRef.current.querySelectorAll('.nav-link-line')
-      gsap.fromTo(
-        lines,
-        { y: '100%' },
-        {
-          y: '0%',
-          duration: 0.75,
-          stagger: 0.05,
-          ease: 'power3.out',
-          delay: 0.85,
-        },
-      )
     } else {
       tlRef.current.reverse()
     }
@@ -214,7 +200,7 @@ export const Navbar = () => {
         {/* Contenido del menú */}
         <div
           ref={navItemsRef}
-          className='relative flex flex-col md:flex-row gap-8 md:gap-12 px-8 md:px-24 py-20 md:py-24 pointer-events-auto justify-center md:justify-start h-full'
+          className='relative flex flex-col md:flex-row gap-8 md:gap-12 px-8 md:px-24 pt-24 pb-6 md:pt-24 md:pb-6 pointer-events-auto justify-center md:justify-start h-full'
           style={{
             backgroundColor: '#83C400',
             clipPath: 'polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)',
@@ -230,14 +216,9 @@ export const Navbar = () => {
                   href={s.href}
                   target='_blank'
                   rel='noreferrer'
-                  className='block text-white text-xl font-normal leading-tight overflow-hidden hover:opacity-60 transition-opacity'
+                  className='block text-white text-xl font-normal leading-tight hover:opacity-60 transition-opacity'
                 >
-                  <span
-                    className='nav-link-line inline-block'
-                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
-                  >
-                    {s.label}
-                  </span>
+                  {s.label}
                 </a>
               ))}
             </div>
@@ -246,14 +227,9 @@ export const Navbar = () => {
                 <a
                   key={l.label}
                   href={l.href}
-                  className='block text-white/60 text-sm font-normal leading-tight overflow-hidden hover:text-white transition-colors'
+                  className='block text-white/60 text-sm font-normal leading-tight hover:text-white transition-colors'
                 >
-                  <span
-                    className='nav-link-line inline-block'
-                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
-                  >
-                    {l.label}
-                  </span>
+                  {l.label}
                 </a>
               ))}
             </div>
@@ -261,21 +237,16 @@ export const Navbar = () => {
 
           {/* Col 2: primary + secondary */}
           <div className='flex flex-col md:flex-row md:justify-between gap-10 md:gap-12 md:flex-[4]'>
-            <div className='flex flex-col gap-0.5'>
+            <div className='flex flex-col gap-2'>
               {PRIMARY_LINKS.map((p) => (
                 <Link
                   key={p.to}
                   to={p.to}
                   onClick={closeIfOpen}
-                  className='block text-white font-normal leading-[1.15] tracking-tight overflow-hidden hover:opacity-70 transition-opacity'
-                  style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
+                  className='block text-white font-normal leading-snug tracking-tight hover:opacity-70 transition-opacity'
+                  style={{ fontSize: 'clamp(1rem, 1.75vw, 1.375rem)' }}
                 >
-                  <span
-                    className='nav-link-line inline-block'
-                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
-                  >
-                    {p.label}
-                  </span>
+                  {p.label}
                 </Link>
               ))}
             </div>
@@ -284,14 +255,9 @@ export const Navbar = () => {
                 <a
                   key={s.label}
                   href={s.href}
-                  className='block text-white text-xl font-normal leading-tight overflow-hidden hover:opacity-60 transition-opacity'
+                  className='block text-white text-xl font-normal leading-tight hover:opacity-60 transition-opacity'
                 >
-                  <span
-                    className='nav-link-line inline-block'
-                    style={{ transform: 'translateY(100%)', willChange: 'transform' }}
-                  >
-                    {s.label}
-                  </span>
+                  {s.label}
                 </a>
               ))}
             </div>

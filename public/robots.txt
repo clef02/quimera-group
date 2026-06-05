@@ -1,0 +1,49 @@
+# robots.txt — Quimera Group
+# Dominio principal: quimera.com.bo
+# Generado: Sprint SEO #1 — 3 Jun 2026
+#
+# QUÉ HACE ESTE ARCHIVO:
+# Le dice a los bots de Google y de IAs (ChatGPT, Perplexity, Claude) que PUEDEN
+# indexar todo el sitio. Esto es importante para aparecer en búsquedas de IA.
+#
+# CÓMO USARLO:
+# 1. Verificar con Rodrigo que el contenido sea correcto
+# 2. Subir este archivo a la raíz del servidor de quimera.com.bo
+#    (ejemplo: https://quimera.com.bo/robots.txt)
+# 3. Después de subirlo, verificar en: https://quimera.com.bo/robots.txt
+
+# Googlebot — El bot principal de Google
+User-agent: Googlebot
+Allow: /
+
+# Google-Extended — Para Google Bard/Gemini AI
+User-agent: Google-Extended
+Allow: /
+
+# GPTBot — ChatGPT (OpenAI)
+User-agent: GPTBot
+Allow: /
+
+# OAI-SearchBot — Búsqueda web de OpenAI
+User-agent: OAI-SearchBot
+Allow: /
+
+# PerplexityBot — Motor de búsqueda Perplexity AI
+User-agent: PerplexityBot
+Allow: /
+
+# ClaudeBot — Claude AI (Anthropic)
+User-agent: ClaudeBot
+Allow: /
+
+# Bingbot — Microsoft Bing
+User-agent: Bingbot
+Allow: /
+
+# Todos los demás bots
+User-agent: *
+Allow: /
+
+# Sitemap — Le dice a Google dónde está el mapa del sitio
+# IMPORTANTE: Ajustar la URL si el sitemap tiene otro nombre
+Sitemap: https://quimera.com.bo/sitemap.xml

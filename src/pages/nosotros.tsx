@@ -234,7 +234,7 @@ export const NosotrosPage = () => {
               </div>
 
               <a
-                href='mailto:hola@quimera.com'
+                href='mailto:gerencia@groupquimera.com'
                 className='group inline-flex items-center gap-3 bg-[#83C400] text-black font-semibold py-4 px-8 rounded-full hover:bg-white transition-colors duration-300 w-fit shrink-0'
               >
                 <span>Empezá tu proyecto</span>

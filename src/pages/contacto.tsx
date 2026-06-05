@@ -32,8 +32,8 @@ const methods = [
     icon: Mail,
     label: 'Email',
     desc: 'Para casos largos o que necesitan archivos adjuntos.',
-    cta: 'hola@quimera.com',
-    href: 'mailto:hola@quimera.com',
+    cta: 'gerencia@groupquimera.com',
+    href: 'mailto:gerencia@groupquimera.com',
     accent: false,
   },
 ]

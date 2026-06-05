@@ -679,10 +679,10 @@ export const QualificationWizard = () => {
               Hablar por WhatsApp
             </a>
             <a
-              href='mailto:hola@quimera.com'
+              href='mailto:gerencia@groupquimera.com'
               className='text-white/60 hover:text-white text-xs underline underline-offset-4 transition-colors'
             >
-              o escribinos a hola@quimera.com
+              o escribinos a gerencia@groupquimera.com
             </a>
           </div>
         </div>
