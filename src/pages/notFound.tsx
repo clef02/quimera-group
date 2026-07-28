@@ -1,10 +1,11 @@
 import { Link, useRouteError } from 'react-router'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Home, MessageCircle } from 'lucide-react'
+import { Home, MessageCircle } from 'lucide-react'
+import { CtaButton } from '../components/CtaButton'
 import { Navbar } from '../components/nav'
 import { FooterHome } from '../components/footerHome'
 import { PageMeta } from '../components/PageMeta'
-import quimeraizImg from '../assets/quimeraiz.png'
+import quimeraizImg from '../assets/quimeraiz.webp'
 
 const SECTIONS = [
   { label: 'Inicio', to: '/' },
@@ -31,7 +32,7 @@ export const NotFoundPage = () => {
         path='/404'
       />
       <Navbar />
-      <div className='bg-[#050505] text-white grain relative overflow-x-clip min-h-screen flex flex-col'>
+      <div className='bg-[#050505] text-white grain relative overflow-clip min-h-screen flex flex-col'>
         <div className='absolute top-[10%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
         <div className='absolute top-[40%] -right-40 w-160 h-160 bg-[#83C400]/10 rounded-full blur-[200px] pointer-events-none'></div>
 
@@ -65,19 +66,10 @@ export const NotFoundPage = () => {
               </p>
 
               <div className='flex flex-wrap items-center gap-4 mt-2'>
-                <Link
-                  to='/'
-                  className='group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-3.5 pl-6 pr-2 rounded-full transition-colors text-sm'
-                >
+                <CtaButton to='/'>
                   <Home className='w-4 h-4' strokeWidth={2.5} />
-                  <span>Volver al inicio</span>
-                  <span className='w-9 h-9 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                    <ArrowUpRight
-                      className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors'
-                      strokeWidth={2.5}
-                    />
-                  </span>
-                </Link>
+                  Volver al inicio
+                </CtaButton>
 
                 <Link
                   to='/contacto'

@@ -1,6 +1,7 @@
 import { useState, useMemo, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowUpRight, ArrowLeft, Check, MessageCircle } from 'lucide-react'
+import { ArrowLeft, Check, MessageCircle } from 'lucide-react'
+import { CtaButton } from './CtaButton'
 import { SchedulePicker } from './SchedulePicker'
 
 /**
@@ -679,10 +680,10 @@ export const QualificationWizard = () => {
               Hablar por WhatsApp
             </a>
             <a
-              href='mailto:gerencia@groupquimera.com'
+              href='mailto:hola@groupquimera.com'
               className='text-white/60 hover:text-white text-xs underline underline-offset-4 transition-colors'
             >
-              o escribinos a gerencia@groupquimera.com
+              o escribinos a hola@groupquimera.com
             </a>
           </div>
         </div>
@@ -703,25 +704,13 @@ export const QualificationWizard = () => {
         )}
 
         {(!isLast || !disqualified) && (
-          <button
-            type='submit'
-            disabled={submitting}
-            className='group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-3.5 pl-6 pr-2 rounded-full transition-colors text-sm ml-auto disabled:opacity-60 disabled:cursor-wait'
-          >
-            <span>
-              {submitting
-                ? 'Agendando...'
-                : isLast
-                  ? 'Confirmar y agendar'
-                  : 'Siguiente'}
-            </span>
-            <span className='w-9 h-9 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-              <ArrowUpRight
-                className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors'
-                strokeWidth={2.5}
-              />
-            </span>
-          </button>
+          <CtaButton type='submit' disabled={submitting} className='ml-auto'>
+            {submitting
+              ? 'Agendando...'
+              : isLast
+                ? 'Confirmar y agendar'
+                : 'Siguiente'}
+          </CtaButton>
         )}
       </div>
     </form>

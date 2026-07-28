@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import footerLogo from '../assets/footer-logo85 1.png'
+import quimeraLogo from '../assets/Positivo.svg'
+import { useSiteConfig, waLink } from '../lib/siteConfig'
 
 const PRIMARY_LINKS = [
   { label: 'Inicio', to: '/' },
@@ -11,18 +12,6 @@ const PRIMARY_LINKS = [
   { label: 'Contacto', to: '/contacto' },
 ]
 
-const SECONDARY_LINKS = [
-  { label: 'Agendar llamada', href: '#contacto' },
-  { label: 'WhatsApp', href: 'https://wa.me/59177314890' },
-  { label: 'Email', href: 'mailto:gerencia@groupquimera.com' },
-]
-
-const SOCIALS = [
-  { label: 'Instagram', href: 'https://www.instagram.com/quimera_marketing/' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/quimeramarketing/posts/?feedView=all' },
-  { label: 'Facebook', href: 'https://www.facebook.com/Marketing.Quimera/' },
-]
-
 const LEGAL = [
   { label: 'Privacidad', href: '#' },
   { label: 'Términos', href: '#' },
@@ -30,6 +19,18 @@ const LEGAL = [
 ]
 
 export const Navbar = () => {
+  const config = useSiteConfig()
+  const SECONDARY_LINKS = [
+    { label: 'Agendar llamada', href: '#contacto' },
+    { label: 'WhatsApp', href: waLink(config.whatsapp) },
+    { label: 'Email', href: `mailto:${config.email}` },
+  ]
+  const SOCIALS = [
+    { label: 'Instagram', href: config.instagram },
+    { label: 'LinkedIn', href: config.linkedin },
+    { label: 'Facebook', href: config.facebook },
+  ]
+
   const [open, setOpen] = useState(false)
   const isAnimatingRef = useRef(false)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
@@ -117,7 +118,7 @@ export const Navbar = () => {
       {/* Top bar estático arriba: logo + toggler */}
       <nav className='absolute top-0 left-0 right-0 w-full flex justify-between items-center p-4 z-[60]'>
         <Link to='/' className='p-4 cursor-pointer' onClick={closeIfOpen}>
-          <img src={footerLogo} alt='Quimera' className='h-10 w-auto' />
+          <img src={quimeraLogo} alt='Quimera Group' className='h-12 w-auto' />
         </Link>
 
         <button
@@ -197,16 +198,20 @@ export const Navbar = () => {
           }}
         />
 
-        {/* Contenido del menú */}
+        {/* Contenido del menú.
+            El wrapper centra verticalmente el bloque dentro del panel de 50svh
+            (con clearance arriba para el toggler), así el menú se ve balanceado
+            —mismo aire arriba y abajo— sin importar el zoom del navegador. */}
         <div
           ref={navItemsRef}
-          className='relative flex flex-col md:flex-row gap-8 md:gap-12 px-8 md:px-24 pt-24 pb-6 md:pt-24 md:pb-6 pointer-events-auto justify-center md:justify-start h-full'
+          className='relative flex items-center px-8 md:px-24 pt-24 pb-10 md:pt-24 md:pb-12 pointer-events-auto h-full'
           style={{
             backgroundColor: '#83C400',
             clipPath: 'polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)',
             willChange: 'clip-path',
           }}
         >
+         <div className='w-full flex flex-col md:flex-row gap-8 md:gap-12 justify-center md:justify-start'>
           {/* Col 1: socials + legal */}
           <div className='hidden md:flex flex-col justify-between gap-8 md:flex-[2]'>
             <div className='flex flex-col gap-1.5'>
@@ -221,6 +226,13 @@ export const Navbar = () => {
                   {s.label}
                 </a>
               ))}
+              <Link
+                to='/blog'
+                onClick={closeIfOpen}
+                className='block text-white text-xl font-normal leading-tight hover:opacity-60 transition-opacity'
+              >
+                Blog
+              </Link>
             </div>
             <div className='flex flex-col gap-1.5'>
               {LEGAL.map((l) => (
@@ -249,6 +261,16 @@ export const Navbar = () => {
                   {p.label}
                 </Link>
               ))}
+              {/* Blog: en desktop vive con las redes (col. izq.); en mobile esa
+                  columna está oculta, así que lo mostramos acá al final. */}
+              <Link
+                to='/blog'
+                onClick={closeIfOpen}
+                className='md:hidden block text-white font-normal leading-snug tracking-tight hover:opacity-70 transition-opacity'
+                style={{ fontSize: 'clamp(1rem, 1.75vw, 1.375rem)' }}
+              >
+                Blog
+              </Link>
             </div>
             <div className='hidden md:flex flex-col gap-1.5'>
               {SECONDARY_LINKS.map((s) => (
@@ -262,6 +284,7 @@ export const Navbar = () => {
               ))}
             </div>
           </div>
+         </div>
         </div>
       </div>
     </>

@@ -14,6 +14,9 @@ let lenisInstance: Lenis | null = null;
 export const stopLenis = () => lenisInstance?.stop();
 /** Reanuda el scroll suave global. Usar al cerrar el modal/overlay. */
 export const startLenis = () => lenisInstance?.start();
+/** Hace scroll suave hacia un elemento (o selector). Usado por el índice del blog. */
+export const scrollToEl = (target: string | HTMLElement, offset = 0) =>
+  lenisInstance?.scrollTo(target, { offset, duration: 1.2 });
 
 export const SmoothScrollProvider = ({
   children,

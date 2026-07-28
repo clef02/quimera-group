@@ -1,4 +1,4 @@
-import { motion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 import { Link } from "react-router"
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
@@ -7,22 +7,40 @@ import RotatingText from "../components/RotatingText"
 import { FlowingMenuRow } from "../components/FlowingMenuRow"
 import { CountUp } from "../components/CountUp"
 import { ProjectSheet, type Project } from "../components/ProjectSheet"
+import { DrawerButton } from "../components/DrawerButton"
+import { CtaButton } from "../components/CtaButton"
 import { findProject } from "../data/projects"
 import { Compass, Wand2, Code2, TrendingUp } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import quimeraImg from "../assets/quimera.png"
-import ttecnologicoVideo from "../assets/ttecnologico.mp4"
+import quimeraImg from "../assets/quimera.webp"
+import quimera640 from "../assets/quimera-640.webp"
+import quimera1024 from "../assets/quimera-1024.webp"
+import quimera1536 from "../assets/quimera-1536.webp"
+import matrixVideo from "../assets/matrix.mp4"
 import { asset } from "../utils/asset"
 
 gsap.registerPlugin(ScrollTrigger)
 
-const logoModules = import.meta.glob('../assets/logos/*.{png,PNG}', {
+const logoModules = import.meta.glob('../assets/logos/*.webp', {
   eager: true,
   import: 'default',
 }) as Record<string, string>
-const clientLogos: string[] = Object.values(logoModules)
+
+// El nombre sale del archivo ("Blue Jay WH@3x.webp" -> "Blue Jay"), para que el
+// alt diga de quién es el logo en vez de repetir "Cliente" 34 veces.
+const clientLogos = Object.entries(logoModules).map(([path, src]) => ({
+  src,
+  name: path
+    .split('/')
+    .pop()!
+    .replace(/\.webp$/, '')
+    .replace(/@\d+x/i, '')
+    .replace(/[\s_-]*(WH|BK|Negativo|Positivo)\b.*$/i, '')
+    .replace(/[_-]+/g, ' ')
+    .trim(),
+}))
 
 const sectionColors = [
   "#050505",   // Hero - negro puro
@@ -35,9 +53,34 @@ const sectionColors = [
   "#050505",   // Footer - negro
 ]
 
+// Sticker pill verde que se intercala en el statement tipográfico (decorativo)
+const Sticker = ({ label, rotate, delay }: { label: string; rotate: number; delay: number }) => {
+  const reduced = useReducedMotion()
+  return (
+    <motion.span
+      aria-hidden='true'
+      className='inline-block align-middle bg-[#83C400] text-black text-xs md:text-base font-semibold px-3 py-1 md:px-4 md:py-1.5 rounded-full whitespace-nowrap mx-1 md:mx-2 shadow-lg shadow-[#83C400]/25'
+      style={{ rotate }}
+      initial={{ opacity: 0, scale: 0.4 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ type: 'spring', stiffness: 260, damping: 18, delay }}
+    >
+      <motion.span
+        className='inline-block'
+        animate={reduced ? undefined : { y: [0, -4, 0] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay }}
+      >
+        {label}
+      </motion.span>
+    </motion.span>
+  )
+}
+
 export const HomePage = () => {
 
     const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+    const prefersReducedMotion = useReducedMotion()
 
     const mainRef = useRef<HTMLDivElement>(null)
     const sectionsRef = useRef<HTMLDivElement[]>([])
@@ -237,11 +280,11 @@ export const HomePage = () => {
     return (
     <>
         <PageMeta
-            title='Quimera Group | Consultora Estratégica - Bolivia'
+            title='Quimera Group | Agencia de Marketing Digital en Santa Cruz, Bolivia'
             description='Marketing, desarrollo web y automatización con IA. Consultora estratégica desde Bolivia para LATAM. Llevamos negocios al próximo nivel con estrategia, datos y ejecución.'
             path='/'
         />
-        <div ref={mainRef} className='bg-[#050505] relative overflow-x-clip grain'>
+        <div ref={mainRef} className='bg-[#050505] relative overflow-clip grain'>
             {/* Glow ambiental hero */}
             <div className='absolute top-[5%] left-1/2 -translate-x-1/2 w-160 h-160 bg-[#83C400]/15 rounded-full blur-[160px] pointer-events-none'></div>
             <div className='absolute top-[20%] -left-40 w-128 h-128 bg-[#83C400]/12 rounded-full blur-[160px] pointer-events-none'></div>
@@ -258,10 +301,15 @@ export const HomePage = () => {
 
               {/* Imagen de la quimera — fill total en mobile (object-cover), centrada en desktop */}
               <div className='absolute inset-0 z-10 md:relative md:w-full md:h-auto md:flex md:items-center md:justify-center'>
+                {/* Elemento LCP. El srcset evita que un móvil de 400px baje la versión de 2278px. */}
                 <img
                   ref={heroImageRef}
                   src={quimeraImg}
-                  alt="Quimera"
+                  srcSet={`${quimera640} 640w, ${quimera1024} 1024w, ${quimera1536} 1536w, ${quimeraImg} 2278w`}
+                  sizes='100vw'
+                  width={2278}
+                  height={1773}
+                  alt='Ilustración de la quimera, símbolo de Quimera Group'
                   fetchPriority='high'
                   decoding='async'
                   className='w-full h-full object-cover object-center md:w-auto md:h-auto md:max-h-screen md:object-contain drop-shadow-[0_0_80px_rgba(131,196,0,0.15)]'
@@ -310,14 +358,7 @@ export const HomePage = () => {
                 </p>
 
                 {/* CTA primario destacado */}
-                <a href="#contacto" className='group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-3 pl-6 pr-2 rounded-full transition-colors text-sm'>
-                  <span>Agendá una llamada gratuita</span>
-                  <span className='w-9 h-9 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 text-[#83C400] group-hover:text-black transition-colors" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14m-6-6l6 6-6 6"/>
-                    </svg>
-                  </span>
-                </a>
+                <CtaButton href="#contacto">Agendá una llamada gratuita</CtaButton>
 
                 {/* Trust signal */}
                 <span className='text-white/40 text-[10px] tracking-[0.25em] uppercase'>
@@ -331,7 +372,7 @@ export const HomePage = () => {
                 overflow-x-clip (NO overflow-hidden) — necesario para que los glows
                 ambientales (-left-40/-right-40) no rompan el ancho, pero sin crear
                 scroll-container que rompa el `lg:sticky` de la sección Método. */}
-            <div className='relative z-10 bg-[#050505] overflow-x-clip'>
+            <div className='relative z-10 bg-[#050505] overflow-clip'>
 
             {/* Glows ambientales distribuidos en el contenido */}
             <div className='absolute top-[8%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
@@ -372,8 +413,27 @@ export const HomePage = () => {
                 viewport={{ once: true, margin: '-80px' }}
                 transition={{ duration: 0.7 }}
               >
-                <h2 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2rem, 3.8vw, 3.75rem)' }}>
-                  Más de 100 empresas<br />han <span className='text-[#83C400]'>confiado en nosotros</span>.
+                <h2 className='text-white title uppercase leading-[1.1]' style={{ fontSize: 'clamp(2rem, 3.8vw, 3.75rem)' }}>
+                  Más de 100 empresas<br />han{' '}
+                  <motion.span
+                    className='px-1 md:px-2 rounded-sm [box-decoration-break:clone] [-webkit-box-decoration-break:clone]'
+                    style={{
+                      backgroundImage: 'linear-gradient(#83C400, #83C400)',
+                      backgroundRepeat: 'no-repeat',
+                      backgroundPosition: '100% 0',
+                    }}
+                    initial={{ backgroundSize: '0% 100%', color: '#83C400' }}
+                    whileInView={{ backgroundSize: '100% 100%', color: '#000000' }}
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{
+                      duration: 0.9,
+                      ease: [0.65, 0, 0.35, 1],
+                      delay: 0.35,
+                      color: { duration: 0.35, delay: 0.85 },
+                    }}
+                  >
+                    confiado en nosotros
+                  </motion.span>
                 </h2>
                 <p className='text-white/60 text-base leading-relaxed max-w-md md:justify-self-end'>
                   Más de 100 proyectos ejecutados en Bolivia y LATAM. Resultados medibles, no promesas.
@@ -388,14 +448,16 @@ export const HomePage = () => {
                 <div className='scroll-left flex items-center gap-20 w-max'>
                   {[...Array(2)].map((_, groupIdx) => (
                     <div key={groupIdx} className='flex items-center gap-20 pr-20'>
-                      {clientLogos.map((src, i) => (
+                      {clientLogos.map((logo, i) => (
                         <img
                           key={i}
-                          src={src}
-                          alt='Cliente'
+                          src={logo.src}
+                          alt={`Logo de ${logo.name}, cliente de Quimera Group`}
                           loading='lazy'
                           decoding='async'
-                          className='w-28 opacity-40 hover:opacity-100 transition-opacity shrink-0'
+                          // Caja fija: sin alto declarado, cada logo que carga
+                          // cambia el alto de la fila y empuja la página (CLS).
+                          className='w-28 h-28 object-contain opacity-40 hover:opacity-100 transition-opacity shrink-0'
                         />
                       ))}
                     </div>
@@ -446,7 +508,7 @@ export const HomePage = () => {
                     desc: "Producción audiovisual y dirección creativa para campañas en redes."
                   },
                   {
-                    img: asset("src/assets/webs/shiva/image.png"),
+                    img: asset("src/assets/webs/shiva/image.webp"),
                     num: "02",
                     category: "Web",
                     year: "2025",
@@ -454,7 +516,7 @@ export const HomePage = () => {
                     desc: "Dos sitios para el grupo Shiba, IKA y LTR — webs rápidas optimizadas para conversión por WhatsApp."
                   },
                   {
-                    img: asset("src/assets/automatizaciones/boliviafitness/mockupbolivia.png"),
+                    img: asset("src/assets/automatizaciones/boliviafitness/mockupbolivia.webp"),
                     num: "03",
                     category: "Automatización con IA",
                     year: "2026",
@@ -462,7 +524,7 @@ export const HomePage = () => {
                     desc: "Chatbot de atención y venta que muestra catálogo, registra pedidos y sincroniza con Lovable."
                   },
                   {
-                    img: asset("src/assets/branding/portada-dudu.jpg"),
+                    img: asset("src/assets/branding/portada-dudu.webp"),
                     num: "04",
                     category: "Branding",
                     year: "2026",
@@ -556,44 +618,53 @@ export const HomePage = () => {
                   <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>Servicios</span>
                 </div>
 
-                {/* Statement principal */}
-                <h2 className='text-white title uppercase leading-none max-w-4xl' style={{ fontSize: 'clamp(1.75rem, 3.2vw, 3.25rem)' }}>
-                  Cada servicio existe para una sola cosa: hacer que tu negocio venda más, escale más rápido y dependa menos de vos.
-                </h2>
+                {/* Statement principal: título izquierda + descripción derecha */}
+                <div className='grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-8 md:gap-12 items-end'>
+                  <h2 className='text-white title uppercase leading-[1.05]' style={{ fontSize: 'clamp(1.75rem, 3.2vw, 3.25rem)' }}>
+                    Cada servicio existe<br />para una sola cosa
+                  </h2>
+                  <p className='text-white/60 text-base leading-relaxed max-w-md md:justify-self-end'>
+                    Hacer que tu negocio venda más, escale<br />más rápido y dependa menos de vos.
+                  </p>
+                </div>
               </motion.div>
 
-              {/* Servicios con efecto FlowingMenu */}
+              {/* Servicios con efecto FlowingMenu.
+                  `title` es el texto estático; `marquee` (opcional) es lo que
+                  scrollea la banda verde al hacer hover — si no se define, usa
+                  el título. Así Publicidad muestra las plataformas solo en hover. */}
               <div className='flex flex-col'>
-                {[
+                {([
                   {
                     title: "Desarrollo Web",
-                    image: asset("src/assets/web.jpg"),
+                    image: asset("src/assets/web.webp"),
                     tags: ["Landing Pages", "E-commerce", "UI/UX", "Velocidad"]
                   },
                   {
-                    title: "Publicidad Digital (Google · Meta · TikTok)",
-                    image: asset("src/assets/ads.jpg"),
+                    title: "Publicidad Digital",
+                    marquee: "Publicidad Digital · Google · Meta · TikTok",
+                    image: asset("src/assets/ads.webp"),
                     tags: ["Google Ads", "Meta Ads", "Optimización", "ROI"]
                   },
                   {
                     title: "Gestión de Contenido y Redes",
-                    image: asset("src/assets/redes.jpg"),
+                    image: asset("src/assets/redes.webp"),
                     tags: ["Estrategia", "Community", "Reportes", "Calendarios"]
                   },
                   {
                     title: "Automatización con IA",
-                    image: asset("src/assets/marketign.jpg"),
+                    image: asset("src/assets/marketign.webp"),
                     tags: ["Chatbots", "Flujos", "CRM", "Integraciones"]
                   },
                   {
                     title: "Identidad de Marca",
-                    image: asset("src/assets/redes.jpg"),
+                    image: asset("src/assets/redes.webp"),
                     tags: ["Logo", "Sistema Visual", "Tono de Voz", "Brand Book"]
                   },
-                ].map((service, i) => (
+                ] as { title: string; marquee?: string; image: string; tags: string[] }[]).map((service, i) => (
                   <FlowingMenuRow
                     key={i}
-                    text={service.title}
+                    text={service.marquee ?? service.title}
                     image={service.image}
                   >
                     <motion.div
@@ -639,25 +710,40 @@ export const HomePage = () => {
                     <span className='w-2 h-2 rounded-full bg-[#83C400]'></span>
                     <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>Empezá hoy</span>
                   </div>
-                  <h3 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)' }}>
-                    ¿Listo para construir<br />un sistema que escale?
+                  <h3 className='text-white title uppercase leading-[1.1]' style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)' }}>
+                    ¿Listo para construir<br />un sistema{' '}
+                    <motion.span
+                      className='px-1 md:px-2 rounded-sm [box-decoration-break:clone] [-webkit-box-decoration-break:clone]'
+                      style={{
+                        backgroundImage: 'linear-gradient(#83C400, #83C400)',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: '100% 0',
+                      }}
+                      initial={{ backgroundSize: '0% 100%', color: '#ffffff' }}
+                      whileInView={{ backgroundSize: '100% 100%', color: '#000000' }}
+                      viewport={{ once: true, margin: '-80px' }}
+                      transition={{
+                        duration: 0.9,
+                        ease: [0.65, 0, 0.35, 1],
+                        delay: 0.35,
+                        color: { duration: 0.35, delay: 0.85 },
+                      }}
+                    >
+                      que escale?
+                    </motion.span>
                   </h3>
                   <p className='text-white/60 text-sm max-w-md'>
                     15 minutos. Sin compromiso. Analizamos tu negocio y construimos juntos el plan.
                   </p>
                 </div>
 
-                <a
+                <DrawerButton
                   href="#contacto"
-                  className='relative group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-4 pl-7 pr-3 rounded-full transition-colors text-sm shrink-0'
-                >
-                  <span>Agendá una llamada</span>
-                  <span className='w-10 h-10 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 text-[#83C400] group-hover:text-black transition-colors" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14m-6-6l6 6-6 6"/>
-                    </svg>
-                  </span>
-                </a>
+                  label='Agendá una llamada'
+                  topText='Diagnóstico gratis...'
+                  bottomText='...en 15 minutos'
+                  className='relative shrink-0 self-center md:self-auto'
+                />
               </motion.div>
             </div>
 
@@ -783,92 +869,136 @@ export const HomePage = () => {
               </div>
             </div>
 
-            {/* Sección Problema → Solución (conversión) */}
+            {/* Sección Problema → Solución (statement tipográfico con stickers) */}
             <div className='w-full pt-20 pb-20 md:pt-32 md:pb-32 px-6 md:px-12 lg:px-16'>
-              <div className='border-t border-white/10 mb-12 md:mb-20'></div>
+              <div className='border-t border-white/10 mb-10 md:mb-16'></div>
 
-              {/* Eyebrow + título */}
-              <motion.div
-                className='flex flex-col items-center text-center gap-4 mb-12 md:mb-20'
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <div className='flex items-center gap-2'>
+              <div className='relative max-w-6xl mx-auto py-8 md:py-14'>
+
+                {/* Doodle: espiral girando (arriba derecha) */}
+                <motion.div
+                  className='absolute top-0 right-2 md:top-2 md:right-10 pointer-events-none'
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.6, delay: 0.4 }}
+                  aria-hidden='true'
+                >
+                  <motion.svg
+                    viewBox='0 0 24 24'
+                    className='w-9 h-9 md:w-14 md:h-14 text-[#83C400]'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='1.6'
+                    strokeLinecap='round'
+                    animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+                    transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+                  >
+                    <path d='M12 12 m -0.5 0 a 0.5 0.5 0 0 1 1 0 a 1.5 1.5 0 0 1 -3 0 a 2.5 2.5 0 0 1 5 0 a 3.5 3.5 0 0 1 -7 0 a 4.5 4.5 0 0 1 9 0 a 5.5 5.5 0 0 1 -11 0' />
+                  </motion.svg>
+                </motion.div>
+
+                {/* Doodle: espiral chica (abajo izquierda) */}
+                <motion.div
+                  className='absolute bottom-2 left-0 md:bottom-6 md:left-2 pointer-events-none'
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.6, delay: 0.6 }}
+                  aria-hidden='true'
+                >
+                  <motion.svg
+                    viewBox='0 0 24 24'
+                    className='w-7 h-7 md:w-10 md:h-10 text-[#83C400]/70'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='1.6'
+                    strokeLinecap='round'
+                    animate={prefersReducedMotion ? undefined : { rotate: -360 }}
+                    transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
+                  >
+                    <path d='M12 12 m -0.5 0 a 0.5 0.5 0 0 1 1 0 a 1.5 1.5 0 0 1 -3 0 a 2.5 2.5 0 0 1 5 0 a 3.5 3.5 0 0 1 -7 0 a 4.5 4.5 0 0 1 9 0 a 5.5 5.5 0 0 1 -11 0' />
+                  </motion.svg>
+                </motion.div>
+
+                {/* Doodle: triángulo ▼ (arriba, tras el eyebrow) */}
+                <motion.svg
+                  viewBox='0 0 24 24'
+                  className='hidden md:block absolute -top-1 left-1/3 w-4 h-4 text-[#83C400] pointer-events-none'
+                  fill='currentColor'
+                  aria-hidden='true'
+                  initial={{ opacity: 0, y: -10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.5, delay: 0.5 }}
+                >
+                  <path d='M12 20 L4 6 L20 6 Z' />
+                </motion.svg>
+
+                {/* Doodle: triángulo ▲ (abajo derecha del statement) */}
+                <motion.svg
+                  viewBox='0 0 24 24'
+                  className='hidden md:block absolute bottom-24 right-16 w-4 h-4 text-[#83C400] pointer-events-none rotate-12'
+                  fill='currentColor'
+                  aria-hidden='true'
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.5, delay: 0.7 }}
+                >
+                  <path d='M12 4 L20 18 L4 18 Z' />
+                </motion.svg>
+
+                {/* Eyebrow */}
+                <motion.div
+                  className='flex items-center justify-center gap-2 mb-8 md:mb-10'
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6 }}
+                >
                   <span className='w-2 h-2 rounded-full bg-[#83C400]'></span>
                   <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>Si esto te suena familiar</span>
-                </div>
-                <h2 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2rem, 4vw, 4rem)' }}>
-                  Lo arreglamos
-                </h2>
-              </motion.div>
+                </motion.div>
 
-              {/* Líneas problema → solución */}
-              <div className='flex flex-col items-stretch md:items-center gap-8 md:gap-10 max-w-md md:max-w-none mx-auto'>
-                {[
-                  {
-                    problem: '¿Anuncios que queman presupuesto?',
-                    img: asset('src/assets/ads.jpg'),
-                    solution: 'Los volvemos rentables.',
-                  },
-                  {
-                    problem: '¿Equipo saturado de tareas manuales?',
-                    img: asset('src/assets/web.jpg'),
-                    solution: 'Las automatizamos.',
-                  },
-                  {
-                    problem: '¿Web que no convierte visitas?',
-                    img: asset('src/assets/redes.jpg'),
-                    solution: 'La transformamos en máquina de leads.',
-                  },
-                ].map((row, i) => (
-                  <motion.div
-                    key={i}
-                    className='flex flex-col md:flex-row md:items-center md:gap-5 md:flex-wrap md:justify-center gap-2 text-left md:text-center border-l-2 border-[#83C400]/40 md:border-l-0 pl-4 md:pl-0'
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{ duration: 0.5, delay: i * 0.1 }}
-                  >
-                    <span className='text-white/40 title leading-tight md:leading-none' style={{ fontSize: 'clamp(1.15rem, 3vw, 3rem)' }}>
-                      {row.problem}
-                    </span>
-                    <div className='hidden md:inline-block w-24 h-12 rounded-full overflow-hidden shrink-0'>
-                      <img src={row.img} alt="" loading='lazy' decoding='async' className='w-full h-full object-cover' />
-                    </div>
-                    <span className='text-white title font-bold leading-tight md:leading-none' style={{ fontSize: 'clamp(1.5rem, 3vw, 3rem)' }}>
-                      {row.solution}
-                    </span>
-                  </motion.div>
-                ))}
+                {/* Statement tipográfico con highlight + stickers */}
+                <motion.h2
+                  className='relative text-white title leading-[1.15] mx-auto text-center'
+                  style={{ fontSize: 'clamp(2rem, 5.2vw, 4rem)' }}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-80px' }}
+                  transition={{ duration: 0.7, delay: 0.1 }}
+                >
+                  <span className='block'>
+                    <span className='bg-[#83C400] text-black px-2 md:px-3 rounded-lg md:rounded-xl inline-block -rotate-1'>Arreglamos</span>{' '}
+                    anuncios, <Sticker label='Estrategia primero' rotate={7} delay={0.35} />
+                  </span>
+                  <span className='block mt-1 md:mt-2'>
+                    procesos y webs que te frenan. <Sticker label='Datos, no humo' rotate={-5} delay={0.55} />
+                  </span>
+                  <span className='block mt-1 md:mt-2'>
+                    De la <em className='font-bold'>idea</em> a la <em className='font-bold'>ejecución</em>. <Sticker label='Hecho para escalar' rotate={6} delay={0.75} />
+                  </span>
+                </motion.h2>
+
+                {/* CTA */}
+                <motion.div
+                  className='flex flex-col items-center gap-4 mt-10 md:mt-14'
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.3 }}
+                >
+                  <CtaButton href="#contacto">Contame tu caso</CtaButton>
+                  <span className='text-white/40 text-[10px] tracking-[0.25em] uppercase'>
+                    Diagnóstico gratuito · 15 min
+                  </span>
+                </motion.div>
+
               </div>
 
-              {/* Mini CTA debajo */}
-              <motion.div
-                className='flex flex-col items-center gap-4 mt-12 md:mt-20'
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-              >
-                <a
-                  href="#contacto"
-                  className='group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-3 pl-6 pr-2 rounded-full transition-colors text-sm'
-                >
-                  <span>Contame tu caso</span>
-                  <span className='w-9 h-9 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 text-[#83C400] group-hover:text-black transition-colors" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14m-6-6l6 6-6 6"/>
-                    </svg>
-                  </span>
-                </a>
-                <span className='text-white/40 text-[10px] tracking-[0.25em] uppercase'>
-                  Diagnóstico gratuito · 15 min
-                </span>
-              </motion.div>
-
-              <div className='border-t border-white/10 mt-12 md:mt-20'></div>
+              <div className='border-t border-white/10 mt-10 md:mt-16'></div>
             </div>
 
 
@@ -931,7 +1061,7 @@ export const HomePage = () => {
               >
                 {/* Video de fondo */}
                 <video
-                  src={ttecnologicoVideo}
+                  src={matrixVideo}
                   autoPlay
                   loop
                   muted
@@ -944,21 +1074,32 @@ export const HomePage = () => {
                 {/* Texto bottom-left */}
                 <div className='absolute bottom-6 md:bottom-14 left-6 md:left-14 right-6 md:right-auto'>
                   <span className='text-white/60 text-xs uppercase tracking-[0.25em]'>Contacta con nosotros</span>
-                  <h2 className='text-white title uppercase leading-[0.9] mt-3' style={{ fontSize: 'clamp(2rem, 7vw, 8rem)' }}>
-                    Haz que el tuyo<br />cobre vida
+                  <h2 className='text-white title uppercase leading-[0.92] mt-3' style={{ fontSize: 'clamp(2rem, 6vw, 7rem)' }}>
+                    <span className='block'>
+                      <span className='relative inline-block bg-[#83C400] text-black px-2 md:px-4 rounded-sm'>
+                        Hablemos
+                        <svg
+                          viewBox='0 0 24 24'
+                          className='absolute -top-[0.14em] -right-[0.16em] w-[0.18em] h-[0.18em] text-[#83C400]'
+                          fill='none'
+                          stroke='currentColor'
+                          strokeWidth='2'
+                          strokeLinecap='round'
+                          aria-hidden='true'
+                        >
+                          <path d='M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1' />
+                        </svg>
+                      </span>{' '}
+                      de tu
+                    </span>
+                    <span className='block'>próximo proyecto</span>
                   </h2>
                 </div>
 
                 {/* Botón bottom-right — solo desktop (en mobile ocuparía espacio del título) */}
-                <a
-                  href="#contacto"
-                  className='hidden md:inline-flex absolute bottom-14 right-14 group items-center gap-3 bg-[#83C400] text-black font-semibold py-4 px-8 rounded-full hover:bg-white transition-colors duration-300'
-                >
-                  <span>Empezá tu proyecto</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M7 17L17 7M7 7h10v10"/>
-                  </svg>
-                </a>
+                <div className='hidden md:block absolute bottom-14 right-14'>
+                  <CtaButton href="#contacto">Empezá tu proyecto</CtaButton>
+                </div>
               </motion.div>
             </div>
 

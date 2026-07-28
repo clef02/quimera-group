@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
+import { CtaButton } from './CtaButton'
 
 interface FloatingImage {
   src: string
@@ -29,8 +29,8 @@ interface PageHeroProps {
   ctaText: string
   /** Href del CTA */
   ctaHref?: string
-  /** Items del marquee inferior */
-  marqueeItems: string[]
+  /** Items del marquee inferior. Si se omite (o va vacío), no se renderiza la barra. */
+  marqueeItems?: string[]
 }
 
 const splitText = (text: string, baseDelay: number) =>
@@ -68,7 +68,7 @@ export const PageHero = ({
   subtitle,
   ctaText,
   ctaHref = '#contacto',
-  marqueeItems,
+  marqueeItems = [],
 }: PageHeroProps) => {
   // Construir líneas dinámicamente (1, 2 o 3 líneas)
   const lines: Array<{ text: string; color: 'white' | 'green' }> = [
@@ -92,6 +92,57 @@ export const PageHero = ({
   const lastLineIsGreen = lines[lines.length - 1].color === 'green'
   const dotColorClass = lastLineIsGreen ? 'text-white' : 'text-[#83C400]'
 
+  const titleEl = (
+    <h1
+      className='title uppercase leading-[0.85] text-white text-left'
+      style={{ fontSize: 'clamp(2.25rem, 7vw, 8rem)' }}
+    >
+      {linesWithDelays.map((line, i) => {
+        const isLast = i === linesWithDelays.length - 1
+        return (
+          <span
+            key={i}
+            className={`block ${line.color === 'green' ? 'text-[#83C400]' : ''}`}
+          >
+            {splitText(line.text, line.baseDelay)}
+            {isLast && (
+              <motion.span
+                className={`inline-block ${dotColorClass}`}
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: dotDelay, ease: [0.34, 1.56, 0.64, 1] }}
+              >
+                .
+              </motion.span>
+            )}
+          </span>
+        )
+      })}
+    </h1>
+  )
+
+  const subtitleEl = (
+    <motion.p
+      className='text-white/70 text-base max-w-md leading-relaxed whitespace-pre-line'
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: ctaDelay }}
+    >
+      {subtitle}
+    </motion.p>
+  )
+
+  const ctaEl = (
+    <motion.div
+      className='shrink-0 self-start lg:self-end'
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: ctaDelay + 0.15 }}
+    >
+      <CtaButton href={ctaHref}>{ctaText}</CtaButton>
+    </motion.div>
+  )
+
   return (
     <section className='relative min-h-screen flex flex-col overflow-hidden'>
 
@@ -104,6 +155,7 @@ export const PageHero = ({
             loop
             muted
             playsInline
+            preload='metadata'
             className='w-full h-full object-cover'
           />
           {/* Overlay oscuro para legibilidad */}
@@ -179,77 +231,32 @@ export const PageHero = ({
 
       {/* Bottom-left: TÍTULO + SUBTÍTULO en bloque izquierdo, CTA a la derecha */}
       <div className='relative z-10 px-6 md:px-12 lg:px-16 pb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10'>
-        {/* Bloque izquierdo: título + subtítulo */}
         <div className='flex flex-col items-start gap-6 max-w-5xl'>
-          <h1
-            className='title uppercase leading-[0.85] text-white text-left'
-            style={{ fontSize: 'clamp(2.25rem, 7vw, 8rem)' }}
-          >
-            {linesWithDelays.map((line, i) => {
-              const isLast = i === linesWithDelays.length - 1
-              return (
-                <span
-                  key={i}
-                  className={`block ${line.color === 'green' ? 'text-[#83C400]' : ''}`}
-                >
-                  {splitText(line.text, line.baseDelay)}
-                  {isLast && (
-                    <motion.span
-                      className={`inline-block ${dotColorClass}`}
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.5, delay: dotDelay, ease: [0.34, 1.56, 0.64, 1] }}
-                    >
-                      .
-                    </motion.span>
-                  )}
-                </span>
-              )
-            })}
-          </h1>
-
-          <motion.p
-            className='text-white/70 text-base max-w-md leading-relaxed whitespace-pre-line'
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: ctaDelay }}
-          >
-            {subtitle}
-          </motion.p>
+          {titleEl}
+          {subtitleEl}
         </div>
-
-        {/* CTA a la derecha (counterweight) */}
-        <motion.a
-          href={ctaHref}
-          className='group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-4 pl-6 pr-2 rounded-full transition-colors text-sm shrink-0 self-start lg:self-end'
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: ctaDelay + 0.15 }}
-        >
-          <span>{ctaText}</span>
-          <span className='w-9 h-9 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-            <ArrowRight className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors' strokeWidth={2.5} />
-          </span>
-        </motion.a>
+        {ctaEl}
       </div>
 
-      {/* Marquee inferior */}
-      <div className='relative z-10 border-t border-white/10 py-6 overflow-hidden'>
-        <div className='pointer-events-none absolute left-0 top-0 h-full w-32 bg-linear-to-r from-[#050505] to-transparent z-10'></div>
-        <div className='pointer-events-none absolute right-0 top-0 h-full w-32 bg-linear-to-l from-[#050505] to-transparent z-10'></div>
-        <div className='scroll-left flex items-center gap-12 w-max'>
-          {[...Array(3)].map((_, g) => (
-            <div key={g} className='flex items-center gap-12 pr-12'>
-              {marqueeItems.map((s, i) => (
-                <div key={i} className='flex items-center gap-12'>
-                  <span className='text-white/80 title text-2xl uppercase whitespace-nowrap'>{s}</span>
-                  <span className='w-2 h-2 rounded-full bg-[#83C400] shrink-0'></span>
-                </div>
-              ))}
-            </div>
-          ))}
+      {/* Marquee inferior (solo si hay items) */}
+      {marqueeItems.length > 0 && (
+        <div className='relative z-10 border-t border-white/10 py-6 overflow-hidden'>
+          <div className='pointer-events-none absolute left-0 top-0 h-full w-32 bg-linear-to-r from-[#050505] to-transparent z-10'></div>
+          <div className='pointer-events-none absolute right-0 top-0 h-full w-32 bg-linear-to-l from-[#050505] to-transparent z-10'></div>
+          <div className='scroll-left flex items-center gap-12 w-max'>
+            {[...Array(3)].map((_, g) => (
+              <div key={g} className='flex items-center gap-12 pr-12'>
+                {marqueeItems.map((s, i) => (
+                  <div key={i} className='flex items-center gap-12'>
+                    <span className='text-white/80 title text-2xl uppercase whitespace-nowrap'>{s}</span>
+                    <span className='w-2 h-2 rounded-full bg-[#83C400] shrink-0'></span>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }

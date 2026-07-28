@@ -4,15 +4,40 @@ import { FooterHome } from "../components/footerHome"
 import { PageMeta } from "../components/PageMeta"
 import { ProjectSheet, type Project } from "../components/ProjectSheet"
 import { motion, AnimatePresence } from "motion/react"
-import { ArrowUpRight, X } from "lucide-react"
+import { X } from "lucide-react"
+import { CtaButton } from "../components/CtaButton"
 import { asset } from "../utils/asset"
 import { projects, categories, adsGallery } from "../data/projects"
+import { fetchProjects, resolveImage } from "../lib/blogApi"
 
 export const ProyectosPage = () => {
   const [active, setActive] = useState('Todos')
   const [selected, setSelected] = useState<Project | null>(null)
   const [lightbox, setLightbox] = useState<string | null>(null)
+  // Proyectos que sube el admin desde el panel (se muestran junto a los estáticos).
+  const [apiProjects, setApiProjects] = useState<Project[]>([])
   const gridRef = useRef<HTMLDivElement>(null)
+
+  // Trae los proyectos de la API y resuelve las rutas de media (/uploads → backend).
+  useEffect(() => {
+    fetchProjects()
+      .then((list) => {
+        setApiProjects(
+          list.map((p) => ({
+            title: p.title,
+            year: p.year,
+            category: p.category,
+            image: resolveImage(p.image),
+            description: p.description || undefined,
+            url: p.url || undefined,
+            links: p.links && p.links.length ? p.links : undefined,
+            gallery: p.gallery && p.gallery.length ? p.gallery.map(resolveImage) : undefined,
+            videos: p.videos && p.videos.length ? p.videos.map(resolveImage) : undefined,
+          })),
+        )
+      })
+      .catch(() => { /* si el backend no responde, quedan solo los estáticos */ })
+  }, [])
 
   // Cierra el lightbox con tecla Escape
   useEffect(() => {
@@ -35,9 +60,11 @@ export const ProyectosPage = () => {
     }
   }, [selected])
 
+  // Los proyectos del panel van primero (trabajos más recientes), luego los estáticos.
+  const allProjects = [...apiProjects, ...projects]
   const filtered = active === 'Todos'
-    ? projects
-    : projects.filter((p) => p.category === active)
+    ? allProjects
+    : allProjects.filter((p) => p.category === active)
 
   return (
     <>
@@ -47,7 +74,7 @@ export const ProyectosPage = () => {
         path='/proyectos'
       />
       <Navbar />
-      <div className='bg-[#050505] text-white grain relative overflow-x-clip min-h-screen'>
+      <div className='bg-[#050505] text-white grain relative overflow-clip min-h-screen'>
 
         {/* Glows ambientales verdes */}
         <div className='absolute top-[8%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
@@ -209,13 +236,9 @@ export const ProyectosPage = () => {
                 </h2>
               </div>
 
-              <a
-                href='#contacto'
-                className='group inline-flex items-center gap-3 bg-[#83C400] text-black font-semibold py-4 px-8 rounded-full hover:bg-white transition-colors duration-300 w-fit shrink-0'
-              >
-                <span>Empezá tu proyecto</span>
-                <ArrowUpRight className='w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1' strokeWidth={2.5} />
-              </a>
+              <CtaButton href='#contacto' className='w-fit shrink-0'>
+                Empezá tu proyecto
+              </CtaButton>
             </div>
           </motion.div>
         </section>

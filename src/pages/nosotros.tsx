@@ -1,11 +1,12 @@
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
-import { PageHero } from "../components/PageHero"
 import { PageMeta } from "../components/PageMeta"
 import { CountUp } from "../components/CountUp"
 import { motion } from "motion/react"
-import { ArrowUpRight } from "lucide-react"
-import ttecnologicoVideo from "../assets/ttecnologico.mp4"
+import { ArrowUpRight, Sparkles } from "lucide-react"
+import { CtaButton } from "../components/CtaButton"
+import matrixVideo from "../assets/matrix.mp4"
+import { asset } from "../utils/asset"
 
 const principios = [
   {
@@ -30,13 +31,10 @@ const principios = [
   },
 ]
 
+// Solo perfiles reales. Los dos placeholders que venían de la plantilla se
+// quitaron: el espacio queda libre hasta tener los datos del resto del equipo.
 const equipo = [
-  { name: 'Mateo Vargas', role: 'CEO & Estrategia', initials: 'MV' },
-  { name: 'Sofía Mendoza', role: 'Head of Design', initials: 'SM' },
-  { name: 'Diego Rojas', role: 'Tech Lead', initials: 'DR' },
-  { name: 'Camila Quispe', role: 'Marketing & Performance', initials: 'CQ' },
-  { name: 'Lucas Torrico', role: 'Automation & IA', initials: 'LT' },
-  { name: 'Valentina Aguirre', role: 'Project Manager', initials: 'VA' },
+  { name: 'Johnny Ferrante', role: 'CEO', initials: 'JF' },
 ]
 
 const stats = [
@@ -55,7 +53,7 @@ export const NosotrosPage = () => {
         path='/nosotros'
       />
       <Navbar />
-      <div className='bg-[#050505] text-white grain relative overflow-x-clip'>
+      <div className='bg-[#050505] text-white grain relative overflow-clip'>
 
         {/* Glows ambientales verdes */}
         <div className='absolute top-[8%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
@@ -65,18 +63,84 @@ export const NosotrosPage = () => {
         <div className='absolute top-[90%] -left-32 w-136 h-136 bg-[#83C400]/9 rounded-full blur-[170px] pointer-events-none'></div>
 
         {/* ========== HERO ========== */}
-        <PageHero
-          ghostText='NOSOTROS'
-          eyebrowLeft='El equipo · Bolivia'
-          eyebrowRight='2025 — Quimera Group'
-          titleLine1='Detrás de cada'
-          titleLine2='marca que escala'
-          video={{ src: ttecnologicoVideo, label: 'EL EQUIPO' }}
-          subtitle={'Somos un equipo de marketers, diseñadores y devs\nobsesionados con que tu negocio funcione mejor.'}
-          ctaText='Hablá con el equipo'
-          ctaHref='#contacto'
-          marqueeItems={['Equipo', 'Marketing', 'Desarrollo', 'Diseño', 'Estrategia', 'Automatización', 'IA']}
-        />
+        <section className='relative min-h-screen flex flex-col'>
+          {/* Meta bar superior */}
+          <motion.div
+            className='relative z-10 flex justify-between items-center px-6 md:px-12 lg:px-16 pt-32'
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+          >
+            <div className='flex items-center gap-3'>
+              <span className='w-2 h-2 rounded-full bg-[#83C400] animate-pulse'></span>
+              <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>El equipo · Bolivia</span>
+            </div>
+            <span className='text-white/30 text-[11px] tracking-[0.3em] uppercase hidden md:inline'>
+              2025 — Quimera Group
+            </span>
+          </motion.div>
+
+          {/* Título a la izquierda, texto + CTA a la derecha */}
+          <div className='relative z-10 flex-1 px-6 md:px-12 lg:px-16 pt-14 md:pt-20 pb-14 md:pb-20 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-10 lg:gap-24'>
+            <h1
+              className='text-white title uppercase leading-[0.9] lg:flex-1 lg:max-w-3xl'
+              style={{ fontSize: 'clamp(2.25rem, 5.5vw, 6rem)' }}
+            >
+              <motion.span
+                className='block'
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              >
+                Detrás de cada
+              </motion.span>
+              <motion.span
+                className='flex items-center gap-3 md:gap-4 flex-wrap'
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className='inline-flex items-center justify-center w-[0.85em] h-[0.85em] rounded-full bg-[#83C400] shrink-0'>
+                  <Sparkles className='w-[0.45em] h-[0.45em] text-black' strokeWidth={2.5} aria-hidden='true' />
+                </span>
+                <span>marca que</span>
+                <span className='bg-[#83C400] text-black px-2 md:px-4 rounded-sm'>escala.</span>
+              </motion.span>
+            </h1>
+
+            <motion.div
+              className='lg:w-72 xl:w-80 shrink-0 flex flex-col items-start gap-6 lg:pt-4'
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.5 }}
+            >
+              <p className='text-white/60 text-sm md:text-base leading-relaxed'>
+                Somos un equipo de marketers, diseñadores y devs obsesionados con que tu negocio funcione mejor.
+              </p>
+              <CtaButton href='#contacto'>Hablá con el equipo</CtaButton>
+            </motion.div>
+          </div>
+
+          {/* Foto full-bleed que cierra el hero, fundida con el fondo */}
+          <motion.div
+            className='relative z-10 shrink-0 h-[38vh] md:h-[48vh] w-full overflow-hidden'
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 0.6 }}
+          >
+            {/* Sin lazy: es la imagen más grande del viewport inicial (LCP) */}
+            <motion.img
+              src={asset('src/assets/equipo2.webp')}
+              alt='Equipo de trabajo juntando las manos en señal de acuerdo'
+              fetchPriority='high'
+              className='w-full h-full object-cover object-center'
+              initial={{ scale: 1.1 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 1.6, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <div className='absolute inset-0 bg-linear-to-b from-[#050505] via-transparent to-[#050505]'></div>
+          </motion.div>
+        </section>
 
         {/* ========== EL EQUIPO ========== */}
         <section className='px-6 md:px-12 lg:px-16 py-24 md:py-40'>
@@ -99,7 +163,7 @@ export const NosotrosPage = () => {
             </p>
           </motion.div>
 
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
             {equipo.map((p, i) => (
               <motion.div
                 key={i}
@@ -215,11 +279,12 @@ export const NosotrosPage = () => {
             transition={{ duration: 0.7 }}
           >
             <video
-              src={ttecnologicoVideo}
+              src={matrixVideo}
               autoPlay
               loop
               muted
               playsInline
+              preload='metadata'
               className='absolute inset-0 w-full h-full object-cover'
             />
             <div className='absolute inset-0 bg-black/55'></div>
@@ -233,13 +298,9 @@ export const NosotrosPage = () => {
                 </h2>
               </div>
 
-              <a
-                href='mailto:gerencia@groupquimera.com'
-                className='group inline-flex items-center gap-3 bg-[#83C400] text-black font-semibold py-4 px-8 rounded-full hover:bg-white transition-colors duration-300 w-fit shrink-0'
-              >
-                <span>Empezá tu proyecto</span>
-                <ArrowUpRight className='w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1' strokeWidth={2.5} />
-              </a>
+              <CtaButton href='mailto:hola@groupquimera.com' arrow='upright' className='w-fit shrink-0'>
+                Empezá tu proyecto
+              </CtaButton>
             </div>
           </motion.div>
         </section>

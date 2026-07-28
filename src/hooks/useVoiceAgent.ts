@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMotionValue } from 'motion/react'
 
 export type AgentState =
@@ -26,9 +26,27 @@ export interface CapturedLead {
   capturedAt: string
 }
 
+/** Tool que el agente pide ejecutar. */
+export interface VoiceFunctionCall {
+  id: string
+  name: string
+  arguments: Record<string, unknown>
+}
+
 interface UseVoiceAgentOptions {
   /** Ruta actual del visitante — el backend la usa para el contexto de página */
   page?: string
+  /**
+   * Payload del mensaje init. Por defecto `{type:'init', page}` (bot público).
+   * El copiloto del panel manda `{type:'init', mode:'admin', token}`.
+   */
+  initPayload?: Record<string, unknown>
+  /**
+   * Ejecuta una tool del agente y devuelve el texto con el resultado, que se
+   * le responde automáticamente por FunctionCallResponse. Si no se define,
+   * solo se maneja `request_lead_form` (el bot público).
+   */
+  onFunctionCall?: (call: VoiceFunctionCall) => Promise<string>
 }
 
 const SAMPLE_RATE = 24000
@@ -43,7 +61,11 @@ const getVoiceWsUrl = (): string => {
   return backendUrl.replace(/^http/, 'ws') + '/voice/stream'
 }
 
-export const useVoiceAgent = ({ page = '/' }: UseVoiceAgentOptions = {}) => {
+export const useVoiceAgent = ({
+  page = '/',
+  initPayload,
+  onFunctionCall,
+}: UseVoiceAgentOptions = {}) => {
   const [state, setState] = useState<AgentState>('idle')
   const [error, setError] = useState<string | null>(null)
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([])
@@ -51,6 +73,16 @@ export const useVoiceAgent = ({ page = '/' }: UseVoiceAgentOptions = {}) => {
   const [showLeadForm, setShowLeadForm] = useState(false)
   const transcriptIdRef = useRef(0)
   const formCallIdRef = useRef<string | null>(null)
+
+  // En refs para que `start` no se recree y para leer siempre la última versión.
+  const initPayloadRef = useRef(initPayload)
+  const onFunctionCallRef = useRef(onFunctionCall)
+  useEffect(() => {
+    initPayloadRef.current = initPayload
+  }, [initPayload])
+  useEffect(() => {
+    onFunctionCallRef.current = onFunctionCall
+  }, [onFunctionCall])
 
   // Motion values para visualizar amplitud (no causan re-render)
   const userLevel = useMotionValue(0)
@@ -190,8 +222,9 @@ export const useVoiceAgent = ({ page = '/' }: UseVoiceAgentOptions = {}) => {
 
       ws.onopen = () => {
         // El backend (relay) arma el Settings de Deepgram con las keys
-        // server-side. Acá solo le decimos en qué página está el visitante.
-        ws.send(JSON.stringify({ type: 'init', page }))
+        // server-side. Acá solo le decimos qué agente queremos: el bot público
+        // (con su página) o el copiloto del panel (con el token admin).
+        ws.send(JSON.stringify(initPayloadRef.current ?? { type: 'init', page }))
 
         const source = audioCtx.createMediaStreamSource(stream)
         sourceRef.current = source
@@ -308,7 +341,45 @@ export const useVoiceAgent = ({ page = '/' }: UseVoiceAgentOptions = {}) => {
                   formCallIdRef.current = call.id
                   setShowLeadForm(true)
                   // NO mandamos FunctionCallResponse acá — esperamos al submit/cancel del usuario
+                  continue
                 }
+
+                // Resto de tools (copiloto del panel): las ejecuta el consumidor
+                // y respondemos automáticamente con el resultado.
+                const handler = onFunctionCallRef.current
+                if (!handler) continue
+
+                let args: Record<string, unknown> = {}
+                try {
+                  args =
+                    typeof call.arguments === 'string'
+                      ? (JSON.parse(call.arguments || '{}') as Record<string, unknown>)
+                      : ((call.arguments ?? {}) as Record<string, unknown>)
+                } catch {
+                  args = {}
+                }
+
+                void (async () => {
+                  let content: string
+                  try {
+                    content = await handler({ id: call.id, name: call.name, arguments: args })
+                  } catch (e) {
+                    content = `Error ejecutando ${call.name}: ${
+                      e instanceof Error ? e.message : 'desconocido'
+                    }`
+                  }
+                  const sock = wsRef.current
+                  if (sock && sock.readyState === WebSocket.OPEN) {
+                    sock.send(
+                      JSON.stringify({
+                        type: 'FunctionCallResponse',
+                        id: call.id,
+                        name: call.name,
+                        content,
+                      }),
+                    )
+                  }
+                })()
               }
               break
             }

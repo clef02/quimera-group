@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { X, ArrowUpRight } from 'lucide-react'
+import { CtaButton } from './CtaButton'
 import { stopLenis, startLenis } from '../animations/SmoothScrollProvider'
-import footerLogo from '../assets/footer-logo85 1.png'
+import quimeraLogo from '../assets/Positivo.svg'
 
 export interface Project {
   title: string
@@ -129,9 +130,9 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                       por
                     </span>
                     <img
-                      src={footerLogo}
+                      src={quimeraLogo}
                       alt='Quimera Group'
-                      className='h-5 md:h-6 brightness-0'
+                      className='h-8 md:h-10 brightness-0'
                     />
                   </motion.div>
                 </div>
@@ -182,6 +183,7 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                       <img
                         src={project.image}
                         alt={project.title}
+                        loading='lazy'
                         className='w-full h-auto block transition-transform duration-700 group-hover:scale-[1.03]'
                       />
                       {/* Overlay "Ver proyecto" — aparece al pasar el mouse */}
@@ -199,6 +201,7 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                       <img
                         src={project.image}
                         alt={project.title}
+                        loading='lazy'
                         className='w-full h-auto block'
                       />
                     </div>
@@ -241,21 +244,17 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                       transition={{ duration: 0.6, delay: 0.2, ease: easeOut }}
                     >
                       {project.links.map((link) => (
-                        <a
+                        <CtaButton
                           key={link.url}
                           href={link.url}
                           target='_blank'
                           rel='noopener noreferrer'
-                          className='group inline-flex items-center gap-3 bg-[#83C400] hover:bg-[#0a0a0a] text-black hover:text-white font-semibold py-2.5 pl-6 pr-2.5 rounded-full transition-colors duration-300'
+                          arrow='upright'
+                          size='sm'
+                          tone='light'
                         >
-                          <span>{link.label}</span>
-                          <span className='w-9 h-9 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                            <ArrowUpRight
-                              className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors'
-                              strokeWidth={2.5}
-                            />
-                          </span>
-                        </a>
+                          {link.label}
+                        </CtaButton>
                       ))}
                     </motion.div>
                   ) : project.url ? (
@@ -266,20 +265,15 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                       viewport={{ once: true }}
                       transition={{ duration: 0.6, delay: 0.2, ease: easeOut }}
                     >
-                      <a
+                      <CtaButton
                         href={project.url}
                         target='_blank'
                         rel='noopener noreferrer'
-                        className='group inline-flex items-center gap-4 bg-[#83C400] hover:bg-[#0a0a0a] text-black hover:text-white font-semibold py-3 pl-7 pr-3 rounded-full transition-colors duration-300'
+                        arrow='upright'
+                        tone='light'
                       >
-                        <span>Ver la web</span>
-                        <span className='w-10 h-10 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                          <ArrowUpRight
-                            className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors'
-                            strokeWidth={2.5}
-                          />
-                        </span>
-                      </a>
+                        Ver la web
+                      </CtaButton>
                       <span className='text-[#0a0a0a]/30 text-xs tracking-widest'>
                         {project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                       </span>
@@ -310,6 +304,7 @@ export const ProjectSheet = ({ project, onClose }: ProjectSheetProps) => {
                           <img
                             src={src}
                             alt={`${project.title} — imagen ${i + 2}`}
+                            loading='lazy'
                             className='w-full h-auto block'
                           />
                           <div className='pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/5' />

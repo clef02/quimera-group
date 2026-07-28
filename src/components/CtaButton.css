@@ -1,0 +1,141 @@
+/* CtaButton — mecánica de Uiverse.io by R1SH4BH81 con la paleta Quimera.
+   Cuerpo verde de marca que invierte en hover (blanco sobre fondo oscuro,
+   negro en la variante `tone='light'`); el circulito hace el swap inverso
+   —negro → verde— para que el contraste se mantenga en los dos estados. */
+
+.cbtn {
+  --cbtn-accent: #83C400;
+
+  background: var(--cbtn-accent);
+  color: #000;
+  font-family: inherit;
+  border: 1px solid var(--cbtn-accent);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 2rem;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  overflow: hidden;
+  position: relative;
+  height: 2.8em;
+  padding-right: 3.3em;
+  padding-left: 1.25em;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.cbtn-sm {
+  font-size: 14px;
+}
+
+.cbtn .cbtn-icon {
+  background: #000;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.2em;
+  width: 2.2em;
+  border-radius: 2rem;
+  right: 0.3em;
+
+  transition:
+    transform 0.2s ease-out,
+    background-color 0.4s ease;
+  will-change: transform;
+}
+
+.cbtn .cbtn-icon svg {
+  width: 1.1em;
+  color: var(--cbtn-accent);
+  transition:
+    transform 0.3s ease-out,
+    color 0.4s ease;
+  will-change: transform;
+}
+
+/* Variante ↗ para links externos */
+.cbtn-up .cbtn-icon svg {
+  transform: rotate(-45deg);
+}
+
+/* ---------- Hover ---------- */
+
+.cbtn:hover {
+  background-color: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+/* Sobre fondos claros (ej: el sheet de proyectos) invierte a negro */
+.cbtn-on-light:hover {
+  background-color: #0a0a0a;
+  color: #fff;
+  border-color: #0a0a0a;
+}
+
+.cbtn:hover .cbtn-icon {
+  background: var(--cbtn-accent);
+}
+
+.cbtn:hover .cbtn-icon svg {
+  color: #000;
+  transform: translateX(0.1em) rotate(-25deg);
+}
+
+.cbtn-up:hover .cbtn-icon svg {
+  transform: translateX(0.07em) rotate(-70deg);
+}
+
+.cbtn:active .cbtn-icon {
+  transform: scale(0.95);
+}
+
+/* ---------- Estados ---------- */
+
+.cbtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Deshabilitado no responde al hover */
+.cbtn:disabled:hover {
+  background-color: var(--cbtn-accent);
+  color: #000;
+  border-color: var(--cbtn-accent);
+}
+
+.cbtn:disabled:hover .cbtn-icon {
+  background: #000;
+}
+
+.cbtn:disabled:hover .cbtn-icon svg {
+  color: var(--cbtn-accent);
+  transform: none;
+}
+
+.cbtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.cbtn-on-light:focus-visible {
+  outline-color: #0a0a0a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbtn,
+  .cbtn .cbtn-icon,
+  .cbtn .cbtn-icon svg {
+    transition: none;
+  }
+}

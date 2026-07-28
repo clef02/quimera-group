@@ -1,17 +1,19 @@
 import { Navbar } from "../components/nav"
 import { FooterHome } from "../components/footerHome"
-import { PageHero } from "../components/PageHero"
 import { PageMeta } from "../components/PageMeta"
+import { ProcessTimeline } from "../components/ProcessTimeline"
 import { motion, AnimatePresence } from "motion/react"
 import {
   Globe, Target, MessageSquare, Bot, Sparkles,
   Compass, Wand2, Code2, TrendingUp,
-  Settings, Unplug, BatteryWarning, ArrowRight, Play, X,
+  Settings, Unplug, BatteryWarning, Play, X,
 } from "lucide-react"
+import { CtaButton } from "../components/CtaButton"
+import { DrawerButton } from "../components/DrawerButton"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import ttecnologicoVideo from "../assets/ttecnologico.mp4"
+import matrixVideo from "../assets/matrix.mp4"
 import { asset } from "../utils/asset"
 
 gsap.registerPlugin(ScrollTrigger)
@@ -89,7 +91,7 @@ export const ServicesPage = () => {
         path='/servicios'
       />
       <Navbar />
-      <div className='bg-[#050505] text-white grain relative overflow-x-clip'>
+      <div className='bg-[#050505] text-white grain relative overflow-clip'>
 
         {/* Glows ambientales verdes */}
         <div className='absolute top-[8%] -left-40 w-144 h-144 bg-[#83C400]/12 rounded-full blur-[180px] pointer-events-none'></div>
@@ -99,74 +101,161 @@ export const ServicesPage = () => {
         <div className='absolute top-[90%] -left-32 w-136 h-136 bg-[#83C400]/9 rounded-full blur-[170px] pointer-events-none'></div>
 
         {/* ========== HERO ========== */}
-        <PageHero
-          ghostText='SERVICIOS'
-          eyebrowLeft='Catálogo · 5 servicios'
-          eyebrowRight='2025 — Quimera Group'
-          titleLine1='Sistemas que'
-          titleLine2='hacen crecer'
-          video={{ src: ttecnologicoVideo, label: 'NUESTRO STACK' }}
-          subtitle={'Marketing, automatización y desarrollo en un solo sistema.\nSin agencias múltiples. Sin caos.'}
-          ctaText='Agendá una llamada gratuita'
-          ctaHref='#contacto'
-          marqueeItems={['Desarrollo Web', 'Publicidad Digital', 'Gestión de Contenido y Redes', 'Automatización con IA', 'Identidad de Marca']}
-        />
+        <section className='relative min-h-screen flex flex-col'>
+          {/* Meta bar superior */}
+          <motion.div
+            className='relative z-10 flex justify-between items-center px-6 md:px-12 lg:px-16 pt-32'
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+          >
+            <div className='flex items-center gap-3'>
+              <span className='w-2 h-2 rounded-full bg-[#83C400] animate-pulse'></span>
+              <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>Catálogo · 5 servicios</span>
+            </div>
+            <span className='text-white/30 text-[11px] tracking-[0.3em] uppercase hidden md:inline'>
+              2025 — Quimera Group
+            </span>
+          </motion.div>
 
+          {/* Título a la izquierda, texto + CTA a la derecha */}
+          <div className='relative z-10 flex-1 px-6 md:px-12 lg:px-16 pt-14 md:pt-20 pb-14 md:pb-20 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-10 lg:gap-24'>
+            <h1
+              className='text-white title uppercase leading-[0.9] lg:flex-1 lg:max-w-3xl'
+              style={{ fontSize: 'clamp(2.25rem, 5.5vw, 6rem)' }}
+            >
+              <motion.span
+                className='block'
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              >
+                Diseñamos sistemas
+              </motion.span>
+              {/* Badge + palabra resaltada, mismo tratamiento que el "Hablemos" del home */}
+              <motion.span
+                className='flex items-center gap-3 md:gap-4 flex-wrap'
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className='inline-flex items-center justify-center w-[0.85em] h-[0.85em] rounded-full bg-[#83C400] shrink-0'>
+                  <Sparkles className='w-[0.45em] h-[0.45em] text-black' strokeWidth={2.5} aria-hidden='true' />
+                </span>
+                <span>que hacen</span>
+                <span className='bg-[#83C400] text-black px-2 md:px-4 rounded-sm'>crecer.</span>
+              </motion.span>
+            </h1>
+
+            <motion.div
+              className='lg:w-72 xl:w-80 shrink-0 flex flex-col items-start gap-6 lg:pt-4'
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.5 }}
+            >
+              <p className='text-white/60 text-sm md:text-base leading-relaxed'>
+                Marketing, automatización y desarrollo en un solo sistema. Sin agencias múltiples. Sin caos.
+              </p>
+              <CtaButton href='#contacto'>Agendá una llamada gratuita</CtaButton>
+            </motion.div>
+          </div>
+
+          {/* Imagen full-bleed que cierra el hero, fundida con el fondo */}
+          <motion.div
+            className='relative z-10 shrink-0 h-[38vh] md:h-[48vh] w-full overflow-hidden'
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 0.6 }}
+          >
+            {/* Sin lazy: es la imagen más grande del viewport inicial (LCP) */}
+            <motion.img
+              src={asset('src/assets/socialIcons.jpg')}
+              alt='Apps de redes sociales en la pantalla de un teléfono'
+              fetchPriority='high'
+              className='w-full h-full object-cover'
+              initial={{ scale: 1.1 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 1.6, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <div className='absolute inset-0 bg-linear-to-b from-[#050505] via-transparent to-[#050505]'></div>
+          </motion.div>
+        </section>
 
         {/* ========== EL PROBLEMA ========== */}
         <section className='px-6 md:px-12 lg:px-16 py-24 md:py-40'>
-          <motion.div
-            className='flex flex-col gap-8 mb-20 md:mb-28 max-w-4xl'
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className='flex items-center gap-3'>
-              <span className='w-2 h-2 rounded-full bg-[#83C400]'></span>
-              <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>El problema</span>
-            </div>
-            <h2 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(1.75rem, 3.5vw, 4rem)' }}>
-              La mayoría no falla<br />por falta de marketing.<br />
-              <span className='text-[#83C400]'>Falla por falta de sistemas.</span>
-            </h2>
-            <p className='text-white/60 text-base max-w-2xl leading-relaxed'>
-              Cuando la estrategia, la tecnología y los procesos no están conectados, crecer se vuelve caótico. Lo arreglamos con un solo sistema.
-            </p>
-          </motion.div>
+          <div className='flex flex-col lg:flex-row gap-12 lg:gap-20'>
 
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
-            {[
-              { icon: Compass, title: 'Marketing sin dirección', desc: 'Acciones aisladas sin impacto medible.' },
-              { icon: Unplug, title: 'Tecnología desconectada', desc: 'Herramientas que no se hablan entre sí.' },
-              { icon: BatteryWarning, title: 'Equipos saturados', desc: 'Mucho esfuerzo, pocos resultados.' },
-              { icon: Settings, title: 'Procesos manuales', desc: 'Tu empresa depende de tareas repetitivas.' },
-            ].map((p, i) => {
-              const Icon = p.icon
-              return (
-                <motion.div
-                  key={i}
-                  className='group relative border border-white/10 bg-white/2 rounded-2xl p-8 flex flex-col gap-6 overflow-hidden transition-colors duration-500 hover:border-[#83C400]/40 hover:bg-white/4'
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -6 }}
+            {/* Columna izquierda: etiqueta + titular */}
+            <motion.div
+              className='w-full lg:w-2/5 shrink-0'
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-100px' }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className='text-white/40 text-[11px] tracking-[0.25em] uppercase'>[ El problema ]</span>
+              <h2 className='text-white title uppercase leading-[0.9] mt-6' style={{ fontSize: 'clamp(2rem, 3.4vw, 3.75rem)' }}>
+                No te falta marketing.<br />
+                {/* Resaltado que se rellena al entrar en viewport, igual que el del home */}
+                <motion.span
+                  className='leading-[1.15] px-1 md:px-2 rounded-sm [box-decoration-break:clone] [-webkit-box-decoration-break:clone]'
+                  style={{
+                    backgroundImage: 'linear-gradient(#83C400, #83C400)',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: '100% 0',
+                  }}
+                  initial={{ backgroundSize: '0% 100%', color: '#ffffff' }}
+                  whileInView={{ backgroundSize: '100% 100%', color: '#000000' }}
                   viewport={{ once: true, margin: '-80px' }}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
+                  transition={{
+                    duration: 0.9,
+                    ease: [0.65, 0, 0.35, 1],
+                    delay: 0.35,
+                    color: { duration: 0.35, delay: 0.85 },
+                  }}
                 >
-                  {/* Glow sutil en hover */}
-                  <div className='pointer-events-none absolute -top-16 -right-16 w-40 h-40 bg-[#83C400]/10 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500' />
-                  {/* Índice */}
-                  <span className='absolute top-6 right-6 text-white/15 text-xs title tracking-widest'>0{i + 1}</span>
-                  <div className='w-12 h-12 rounded-xl border border-[#83C400]/30 bg-[#83C400]/5 flex items-center justify-center group-hover:bg-[#83C400]/10 group-hover:scale-110 transition-all duration-500'>
-                    <Icon className='w-6 h-6 text-[#83C400]' strokeWidth={1.5} />
-                  </div>
-                  <div className='relative flex flex-col gap-2'>
-                    <h3 className='text-white text-lg title uppercase'>{p.title}</h3>
-                    <p className='text-white/50 text-sm leading-relaxed'>{p.desc}</p>
-                  </div>
-                </motion.div>
-              )
-            })}
+                  Te falta sistema.
+                </motion.span>
+              </h2>
+              <p className='text-white/50 text-sm leading-relaxed mt-6 max-w-sm'>
+                Cuando la estrategia, la tecnología y los procesos no están conectados, crecer se vuelve caótico. Lo arreglamos con un solo sistema.
+              </p>
+            </motion.div>
+
+            {/* Grilla 2x2 con divisores finos e ícono arriba de cada celda */}
+            <div className='flex-1 grid grid-cols-1 md:grid-cols-2 lg:border-l lg:border-white/10'>
+              {[
+                { icon: Compass, title: 'Marketing sin dirección', desc: 'Acciones aisladas sin impacto medible.' },
+                { icon: Unplug, title: 'Tecnología desconectada', desc: 'Herramientas que no se hablan entre sí.' },
+                { icon: BatteryWarning, title: 'Equipos saturados', desc: 'Mucho esfuerzo, pocos resultados.' },
+                { icon: Settings, title: 'Procesos manuales', desc: 'Tu empresa depende de tareas repetitivas.' },
+              ].map((p, i) => {
+                const Icon = p.icon
+                return (
+                  <motion.div
+                    key={i}
+                    className={`group flex flex-col p-8 md:p-10 lg:p-12 transition-colors duration-500 hover:bg-white/2 border-white/10 border-b last:border-b-0 ${
+                      i < 2 ? 'md:border-b' : 'md:border-b-0'
+                    } ${i % 2 === 0 ? 'md:border-r' : ''}`}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{ duration: 0.5, delay: i * 0.08 }}
+                  >
+                    <Icon
+                      className='w-9 h-9 text-[#83C400] group-hover:scale-110 transition-transform duration-500'
+                      strokeWidth={1}
+                    />
+                    <h3 className='text-white title uppercase leading-tight mt-8 text-xl md:text-2xl'>
+                      {p.title}
+                    </h3>
+                    <p className='text-white/50 text-sm leading-relaxed mt-3 max-w-xs'>
+                      {p.desc}
+                    </p>
+                  </motion.div>
+                )
+              })}
+            </div>
           </div>
         </section>
 
@@ -210,7 +299,27 @@ export const ServicesPage = () => {
               <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>La solución</span>
             </div>
             <h2 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)' }}>
-              5 servicios.<br />Un sistema <span className='text-[#83C400]'>completo</span>.
+              5 servicios.<br />Un sistema{' '}
+              {/* Resaltado que se rellena al entrar en viewport, igual que el del home */}
+              <motion.span
+                className='leading-[1.15] px-1 md:px-2 rounded-sm [box-decoration-break:clone] [-webkit-box-decoration-break:clone]'
+                style={{
+                  backgroundImage: 'linear-gradient(#83C400, #83C400)',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: '100% 0',
+                }}
+                initial={{ backgroundSize: '0% 100%', color: '#ffffff' }}
+                whileInView={{ backgroundSize: '100% 100%', color: '#000000' }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{
+                  duration: 0.9,
+                  ease: [0.65, 0, 0.35, 1],
+                  delay: 0.35,
+                  color: { duration: 0.35, delay: 0.85 },
+                }}
+              >
+                completo.
+              </motion.span>
             </h2>
           </motion.div>
 
@@ -223,8 +332,9 @@ export const ServicesPage = () => {
                 benefit: 'Cada visita cuenta. Diseñamos para que se conviertan en clientes.',
                 desc: 'Landing pages, e-commerce y sitios corporativos optimizados para velocidad, SEO y conversión. Diseño premium con código limpio que carga rápido en cualquier dispositivo.',
                 deliverables: ['Diseño UI/UX', 'Desarrollo frontend', 'Integración CMS', 'Optimización SEO', 'Velocidad y performance', 'Analítica configurada'],
-                image: asset('src/assets/web.jpg'),
+                image: asset('src/assets/web.webp'),
                 video: asset('src/assets/web-kristel.mp4'),
+                href: '/diseno-web',
               },
               {
                 num: '02',
@@ -233,7 +343,8 @@ export const ServicesPage = () => {
                 benefit: 'Invertís en resultados reales, no en tráfico vacío.',
                 desc: 'Campañas en Google Ads, Meta y TikTok diseñadas para conversión real. Optimización constante basada en datos, no en suposiciones.',
                 deliverables: ['Estrategia de campañas', 'Creativos y copy', 'Segmentación avanzada', 'A/B testing', 'Optimización de ROAS', 'Reportes mensuales'],
-                image: asset('src/assets/ads.jpg'),
+                image: asset('src/assets/ads.webp'),
+                href: '/publicidad',
               },
               {
                 num: '03',
@@ -242,7 +353,8 @@ export const ServicesPage = () => {
                 benefit: 'Construimos audiencia y la convertimos en ventas.',
                 desc: 'Estrategia de contenido, gestión de redes sociales y producción audiovisual que genera comunidad real y vende mientras dormís.',
                 deliverables: ['Estrategia editorial', 'Calendarios mensuales', 'Diseño de posts', 'Community management', 'Producción de video', 'Reportes de engagement'],
-                image: asset('src/assets/redes.jpg'),
+                image: asset('src/assets/redes.webp'),
+                href: '/redes-sociales',
               },
               {
                 num: '04',
@@ -251,8 +363,9 @@ export const ServicesPage = () => {
                 benefit: 'Tu negocio funcionando 24/7 sin que estés.',
                 desc: 'Chatbots inteligentes, flujos automatizados, integraciones de CRM. Tu equipo se libera de las tareas repetitivas y se enfoca en cerrar.',
                 deliverables: ['Chatbots con IA', 'Flujos automatizados', 'Integración CRM', 'Email marketing automation', 'Conexión APIs', 'Dashboards en tiempo real'],
-                image: asset('src/assets/automation.jpg'),
+                image: asset('src/assets/automation.webp'),
                 video: asset('src/assets/ia - kristel.mp4'),
+                href: '/automatizacion-ia',
               },
               {
                 num: '05',
@@ -261,7 +374,8 @@ export const ServicesPage = () => {
                 benefit: 'Que te elijan, te recuerden y vuelvan.',
                 desc: 'Identidad visual completa, sistema de marca y comunicación que diferencia, posiciona y construye valor a largo plazo.',
                 deliverables: ['Logo y sistema visual', 'Brand book completo', 'Tono de voz', 'Aplicaciones', 'Mockups y assets', 'Guidelines de uso'],
-                image: asset('src/assets/marketign.jpg'),
+                image: asset('src/assets/marketign.webp'),
+                href: '/branding',
               },
             ].map((s, i) => {
               const Icon = s.icon
@@ -293,10 +407,11 @@ export const ServicesPage = () => {
                         muted
                         loop
                         playsInline
+                        preload='metadata'
                         className='w-full h-full object-cover transition-transform duration-900 ease-out group-hover:scale-105'
                       />
                     ) : (
-                      <img src={s.image} alt={s.title} className='w-full h-full object-cover transition-transform duration-900 ease-out group-hover:scale-105' />
+                      <img src={s.image} alt={s.title} loading='lazy' className='w-full h-full object-cover transition-transform duration-900 ease-out group-hover:scale-105' />
                     )}
                     <div className='absolute inset-0 bg-linear-to-tr from-black/70 via-black/20 to-transparent'></div>
                     <div className='pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/10'></div>
@@ -333,6 +448,11 @@ export const ServicesPage = () => {
                         </li>
                       ))}
                     </ul>
+                    {'href' in s && s.href && (
+                      <CtaButton to={s.href} size='sm' className='mt-4 w-fit'>
+                        Ver más sobre {s.title}
+                      </CtaButton>
+                    )}
                   </div>
                 </motion.div>
                 </div>
@@ -366,100 +486,28 @@ export const ServicesPage = () => {
               </p>
             </div>
 
-            <a
+            <DrawerButton
               href='#contacto'
-              className='relative group inline-flex items-center gap-3 bg-[#83C400] hover:bg-white text-black font-semibold py-4 pl-7 pr-3 rounded-full transition-all duration-300 text-sm shrink-0 shadow-lg shadow-[#83C400]/20 hover:shadow-[#83C400]/0'
-            >
-              <span>Agendá una llamada</span>
-              <span className='w-10 h-10 bg-black group-hover:bg-[#83C400] rounded-full flex items-center justify-center transition-colors'>
-                <ArrowRight className='w-4 h-4 text-[#83C400] group-hover:text-black transition-colors' strokeWidth={2.5} />
-              </span>
-            </a>
+              label='Agendá una llamada'
+              topText='Diagnóstico gratis...'
+              bottomText='...en 15 minutos'
+              className='relative shrink-0 self-center md:self-auto'
+            />
           </motion.div>
         </section>
 
         {/* ========== EL PROCESO ========== */}
-        <section className='px-6 md:px-12 lg:px-16 py-24 md:py-40'>
-          <motion.div
-            className='flex flex-col gap-8 mb-20 md:mb-28 max-w-4xl'
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className='flex items-center gap-3'>
-              <span className='w-2 h-2 rounded-full bg-[#83C400]'></span>
-              <span className='text-white/50 text-[11px] tracking-[0.3em] uppercase'>Nuestro sistema</span>
-            </div>
-            <h2 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(2rem, 4vw, 4rem)' }}>
-              Cómo trabajamos
-            </h2>
-            <p className='text-white/60 text-base max-w-2xl'>
-              Cuatro pasos claros. Sin sorpresas, sin demoras. De la idea al crecimiento.
-            </p>
-          </motion.div>
-
-          {/* Timeline horizontal conectado */}
-          <div className='relative pt-12'>
-            {/* Línea conectora base */}
-            <div className='absolute top-24 left-12 right-12 h-px bg-white/10 hidden lg:block'></div>
-
-            {/* Línea verde animada (progreso) */}
-            <motion.div
-              className='absolute top-24 left-12 right-12 h-px bg-[#83C400] origin-left hidden lg:block'
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
-            />
-
-            {/* Stations */}
-            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-6 relative'>
-              {[
-                { icon: Compass, num: '01', title: 'Diagnóstico', desc: 'Detectamos fricciones y oportunidades reales de crecimiento.' },
-                { icon: Wand2, num: '02', title: 'Estrategia', desc: 'Diseñamos un plan estructural alineado a tus objetivos.' },
-                { icon: Code2, num: '03', title: 'Construcción', desc: 'Implementamos la infraestructura para soportar el crecimiento.' },
-                { icon: TrendingUp, num: '04', title: 'Escalamiento', desc: 'Optimizamos, automatizamos y expandimos lo que funciona.' },
-              ].map((step, i) => {
-                const Icon = step.icon
-                return (
-                  <motion.div
-                    key={i}
-                    className='group flex flex-col items-start gap-8 relative'
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    whileHover={{ y: -6 }}
-                    viewport={{ once: true, margin: '-80px' }}
-                    transition={{ duration: 0.6, delay: 0.5 + i * 0.15 }}
-                  >
-                    {/* Station node con icono */}
-                    <div className='relative z-10'>
-                      <div className='pointer-events-none absolute inset-0 rounded-full bg-[#83C400]/25 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
-                      <div className='relative w-24 h-24 rounded-full bg-[#050505] border-2 border-[#83C400] flex items-center justify-center group-hover:bg-[#83C400] transition-all duration-500'>
-                        <Icon className='w-9 h-9 text-[#83C400] group-hover:text-black transition-colors duration-500' strokeWidth={1.5} />
-                      </div>
-                    </div>
-
-                    {/* Big number */}
-                    <span className='text-[#83C400] title leading-none' style={{ fontSize: 'clamp(2.5rem, 4vw, 4rem)' }}>
-                      {step.num}
-                    </span>
-
-                    {/* Title */}
-                    <h3 className='text-white title uppercase leading-[0.9]' style={{ fontSize: 'clamp(1.5rem, 2.2vw, 2.5rem)' }}>
-                      {step.title}
-                    </h3>
-
-                    {/* Description */}
-                    <p className='text-white/60 text-sm leading-relaxed max-w-65'>
-                      {step.desc}
-                    </p>
-                  </motion.div>
-                )
-              })}
-            </div>
-          </div>
-        </section>
+        <ProcessTimeline
+          eyebrow='Nuestro sistema'
+          title='Cómo trabajamos'
+          description='Cuatro pasos claros. Sin sorpresas, sin demoras. De la idea al crecimiento.'
+          steps={[
+            { icon: Compass, num: '01', title: 'Diagnóstico', desc: 'Detectamos fricciones y oportunidades reales de crecimiento.' },
+            { icon: Wand2, num: '02', title: 'Estrategia', desc: 'Diseñamos un plan estructural alineado a tus objetivos.' },
+            { icon: Code2, num: '03', title: 'Construcción', desc: 'Implementamos la infraestructura para soportar el crecimiento.' },
+            { icon: TrendingUp, num: '04', title: 'Escalamiento', desc: 'Optimizamos, automatizamos y expandimos lo que funciona.' },
+          ]}
+        />
 
         {/* ========== CTA FINAL ========== */}
         <section className='w-full px-4 md:px-8 pt-16 pb-16'>
@@ -471,11 +519,12 @@ export const ServicesPage = () => {
             transition={{ duration: 0.7 }}
           >
             <video
-              src={ttecnologicoVideo}
+              src={matrixVideo}
               autoPlay
               loop
               muted
               playsInline
+              preload='metadata'
               className='absolute inset-0 w-full h-full object-cover'
             />
             <div className='absolute inset-0 bg-black/60'></div>
@@ -489,13 +538,9 @@ export const ServicesPage = () => {
                 </h2>
               </div>
 
-              <a
-                href='#contacto'
-                className='group inline-flex items-center gap-3 bg-[#83C400] text-black font-semibold py-4 px-8 rounded-full hover:bg-white transition-all duration-300 w-fit shrink-0 shadow-lg shadow-[#83C400]/20 hover:shadow-[#83C400]/0'
-              >
-                <span>Empezá hoy</span>
-                <ArrowRight className='w-4 h-4 transition-transform group-hover:translate-x-1' strokeWidth={2.5} />
-              </a>
+              <CtaButton href='#contacto' className='w-fit shrink-0'>
+                Empezá hoy
+              </CtaButton>
             </div>
           </motion.div>
         </section>
