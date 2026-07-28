@@ -1,0 +1,107 @@
+# Configuración de nginx para groupquimera.com.bo
+#
+# POR QUÉ IMPORTA
+# La config actual reescribe CUALQUIER URL a /index.html. Por eso hoy
+# /diseno-web/, /no-existe-xyz/ y la home devuelven los mismos 3.262 bytes con
+# el mismo ETag, y Google ve la home en todas las direcciones.
+#
+# Con `npm run build` ahora cada ruta existe como archivo:
+#   dist/index.html            ->  /
+#   dist/servicios/index.html  ->  /servicios   (y /servicios/)
+#   dist/404.html              ->  cualquier otra cosa
+#
+# Lo único que hace falta es que nginx sirva el archivo en vez de reescribir.
+#
+# CÓMO DESPLEGAR
+#   1. npm run build
+#   2. copiar el contenido de dist/ a la raíz del server (ej. /var/www/groupquimera.com.bo)
+#   3. aplicar esta config, `sudo nginx -t`, `sudo systemctl reload nginx`
+#   4. verificar con los curl del final
+
+server {
+    listen 443 ssl http2;
+    server_name groupquimera.com.bo;
+
+    root /var/www/groupquimera.com.bo;   # <- donde se copia el contenido de dist/
+    index index.html;
+
+    # ---- El cambio de fondo -------------------------------------------------
+    # Busca el archivo exacto, después el index.html del directorio, y si no
+    # existe devuelve un 404 REAL (hoy devuelve 200 con la home).
+    #   /servicios   -> $uri/ encuentra el dir servicios/ -> sirve su index.html
+    #   /no-existe    -> nada matchea -> =404 -> error_page
+    location / {
+        try_files $uri $uri/ =404;
+
+        # Cacheo del HTML: NO cachear. Esta cabecera se aplica acá y no en un
+        # `location ~ \.html$`, porque nginx matchea el location contra la URI
+        # pedida (/servicios), no contra el archivo que try_files resuelve
+        # (servicios/index.html). Un bloque .html$ nunca matchearía /servicios.
+        add_header Cache-Control "no-cache, must-revalidate" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
+    error_page 404 /404.html;
+    location = /404.html {
+        internal;
+        add_header Cache-Control "no-cache, must-revalidate" always;
+    }
+
+    # ---- Assets con hash en el nombre: cacheables para siempre --------------
+    # Prefijo /assets/ -> gana sobre `location /` para estas requests, así que
+    # su Cache-Control reemplaza al no-cache de arriba (add_header NO se hereda
+    # cuando el location hijo define el suyo).
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+        access_log off;
+    }
+
+    # ---- Redirects de las rutas viejas en inglés (301) ----------------------
+    # $is_args$args preserva la query string (?utm_source=... etc).
+    location = /services { return 301 /servicios$is_args$args; }
+    location = /projects { return 301 /proyectos$is_args$args; }
+    location = /contact  { return 301 /contacto$is_args$args; }
+
+    # ---- Compresión ---------------------------------------------------------
+    gzip on;
+    gzip_vary on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml application/xml;
+    gzip_min_length 1024;
+
+    # ---- OPCIONAL: normalizar la barra final --------------------------------
+    # Con try_files $uri/ tanto /servicios como /servicios/ devuelven 200 con el
+    # mismo contenido. El <link canonical> ya le dice a Google cuál es la buena
+    # (sin barra), así que NO es un bug de SEO. Si igual querés un 301 duro,
+    # descomentá — pero ojo: las 6 páginas nuevas del sprint usan URL con barra
+    # (/diseno-web/), así que primero hay que unificar la convención.
+    #
+    #   rewrite ^/(.*)/$ /$1 permanent;
+
+    # ---- OPCIONAL: HSTS -----------------------------------------------------
+    # Compromiso a largo plazo (con preload es difícil de revertir). Activar
+    # solo cuando el equipo confirme que todo va siempre por https.
+    #   add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+}
+
+# Redirect de http a https y de www al dominio sin www.
+server {
+    listen 80;
+    server_name groupquimera.com.bo www.groupquimera.com.bo;
+    return 301 https://groupquimera.com.bo$request_uri;
+}
+
+# ------------------------------------------------------------------------------
+# VERIFICACIÓN una vez desplegado (del checklist del sprint):
+#
+#   # cada página con SU propio título, no el de la home
+#   for u in / /servicios /proyectos /nosotros /contacto; do
+#     curl -sL "https://groupquimera.com.bo$u" | grep -o '<title>[^<]*</title>'
+#   done
+#
+#   # una URL inventada DEBE dar 404 (hoy da 200)
+#   curl -s -o /dev/null -w "%{http_code}\n" https://groupquimera.com.bo/no-existe-xyz
+#
+#   # canonical presente y correcto
+#   curl -sL https://groupquimera.com.bo/servicios | grep -o '<link rel="canonical"[^>]*>'
+# ------------------------------------------------------------------------------
