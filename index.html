@@ -5,23 +5,114 @@
     <link rel="icon" type="image/png" href="/favicon-quimera-w.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- Bebas Neue (fuente de todos los títulos), alojada local y precargada:
+         llega antes del primer pintado, así no hay salto al reemplazar la
+         fuente de respaldo. Sin esto el título gigante de la home reflowaba. -->
+    <link rel="preload" href="/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin />
+
     <!-- Fallback estático para crawlers que no ejecutan JS. React 19 sobreescribe estos tags por página al hidratar. -->
-    <title>Quimera Group | Consultora Estratégica - Bolivia</title>
+    <title>Quimera Group | Agencia de Marketing Digital en Santa Cruz, Bolivia</title>
     <meta name="description" content="Marketing, desarrollo web y automatización con IA. Consultora estratégica desde Bolivia para LATAM." />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Quimera Group" />
     <meta property="og:locale" content="es_BO" />
-    <meta property="og:title" content="Quimera Group | Consultora Estratégica - Bolivia" />
+    <meta property="og:title" content="Quimera Group | Agencia de Marketing Digital en Santa Cruz, Bolivia" />
     <meta property="og:description" content="Marketing, desarrollo web y automatización con IA. Consultora estratégica desde Bolivia para LATAM." />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Quimera Group | Consultora Estratégica - Bolivia" />
+    <meta name="twitter:title" content="Quimera Group | Agencia de Marketing Digital en Santa Cruz, Bolivia" />
     <meta name="twitter:description" content="Marketing, desarrollo web y automatización con IA. Consultora estratégica desde Bolivia para LATAM." />
     <meta name="twitter:image" content="/og-image.png" />
+
+    <!--
+      Identidad de la empresa para Google y buscadores de IA.
+
+      Vive acá y no en un componente de React porque los rastreadores que no
+      ejecutan JS tienen que verlo en la primera respuesta del servidor.
+      El @id #organization es la referencia que usan los schemas Service de
+      las páginas de servicio: si cambia, hay que cambiarlo en todas.
+    -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://groupquimera.com.bo/#organization",
+          "name": "Quimera Group",
+          "alternateName": ["Quimera", "Quimera Group & Marketing & Tech"],
+          "url": "https://groupquimera.com.bo",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://groupquimera.com.bo/logo.png",
+            "width": 288,
+            "height": 288
+          },
+          "description": "Agencia de marketing digital y automatización con inteligencia artificial en Santa Cruz de la Sierra, Bolivia.",
+          "foundingDate": "2020",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Equipetrol Norte casi, Cuarto Anillo",
+            "addressLocality": "Santa Cruz de la Sierra",
+            "addressRegion": "Santa Cruz",
+            "addressCountry": "BO"
+          },
+          "email": "hola@groupquimera.com",
+          "telephone": "+591 77314890",
+          "sameAs": [
+            "https://www.instagram.com/quimera_marketing",
+            "https://www.facebook.com/Marketing.Quimera",
+            "https://www.linkedin.com/company/quimeramarketing"
+          ],
+          "areaServed": [
+            { "@type": "Country", "name": "Bolivia" },
+            { "@type": "City", "name": "Santa Cruz de la Sierra" }
+          ]
+        },
+        {
+          "@type": "LocalBusiness",
+          "@id": "https://groupquimera.com.bo/#localbusiness",
+          "name": "Quimera Group",
+          "url": "https://groupquimera.com.bo",
+          "telephone": "+591 77314890",
+          "email": "hola@groupquimera.com",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Equipetrol Norte casi, Cuarto Anillo",
+            "addressLocality": "Santa Cruz de la Sierra",
+            "addressRegion": "Santa Cruz",
+            "addressCountry": "BO"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": "-17.7600497",
+            "longitude": "-63.1968728"
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "08:30",
+              "closes": "18:30"
+            }
+          ],
+          "hasMap": "https://www.google.com/maps/place/Quimera+Group+%26+Marketing+%26+Tech/@-17.7600497,-63.1968728,17z/",
+          "parentOrganization": {
+            "@id": "https://groupquimera.com.bo/#organization"
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="alternate" hreflang="es-BO" href="https://groupquimera.com.bo/" />
+    <link rel="alternate" hreflang="es-PE" href="https://groupquimera.com.pe/" />
+    <link rel="alternate" hreflang="en-US" href="https://techagents.dev/" />
+    <link rel="alternate" hreflang="x-default" href="https://groupquimera.com.bo/" />
   </head>
   <body>
     <div id="root"></div>

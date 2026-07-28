@@ -24,6 +24,10 @@ export function FlowingMenuRow({
   const marqueeInnerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<gsap.core.Tween | null>(null);
   const [repetitions, setRepetitions] = useState(4);
+  // La imagen de fondo del marquee pesa cientos de KB y solo se ve al pasar el
+  // mouse. Se pide en el primer hover, no en la carga inicial (en mobile, donde
+  // el efecto nunca se dispara, no se descarga nunca).
+  const [showImage, setShowImage] = useState(false);
 
   const animationDefaults = { duration: 0.6, ease: 'expo' };
 
@@ -74,6 +78,7 @@ export function FlowingMenuRow({
   }, [text, image, repetitions, speed]);
 
   const handleMouseEnter = (ev: React.MouseEvent<HTMLDivElement>) => {
+    setShowImage(true);
     if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current) return;
     const rect = itemRef.current.getBoundingClientRect();
     const edge = findClosestEdge(ev.clientX - rect.left, ev.clientY - rect.top, rect.width, rect.height);
@@ -108,7 +113,10 @@ export function FlowingMenuRow({
             {[...Array(repetitions)].map((_, idx) => (
               <div className="marquee__part" key={idx} style={{ color: marqueeTextColor }}>
                 <span className="title">{text}</span>
-                <div className="marquee__img" style={{ backgroundImage: `url(${image})` }} />
+                <div
+                  className="marquee__img"
+                  style={showImage ? { backgroundImage: `url(${image})` } : undefined}
+                />
               </div>
             ))}
           </div>

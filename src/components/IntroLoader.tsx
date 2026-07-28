@@ -32,7 +32,8 @@ export const IntroLoader = ({ onComplete, fast = false }: IntroLoaderProps) => {
     const exitDur = fast ? 0.85 : 1.25
 
     // Counter — saltos aleatorios estilo glitch hasta 100
-    const counterDuration = fast ? 2.2 : 4.5
+    // En rápido llega a 100 antes de la salida (~2.5s); si no, se corta en 98.
+    const counterDuration = fast ? 1.8 : 4.5
     const counterDelay = fast ? 0.4 : 2
     const counterStartTime = Date.now() + counterDelay * 1000
     let currentValue = 0

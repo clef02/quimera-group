@@ -24,5 +24,7 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src"]
+  /* entry-server.tsx corre en Node y se typecheckea en tsconfig.ssr.json. */
+  "include": ["src"],
+  "exclude": ["src/entry-server.tsx"]
 }

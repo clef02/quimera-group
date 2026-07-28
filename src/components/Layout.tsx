@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { IntroLoader } from './IntroLoader'
 import { PageTransitionLoader } from './PageTransitionLoader'
 import { ChatWidget } from './ChatWidget/ChatWidget'
+import { AnalyticsTracker } from './AnalyticsTracker'
 
 export const Layout = () => {
   const location = useLocation()
@@ -17,7 +18,7 @@ export const Layout = () => {
   return (
     <>
       {isFirst ? (
-        <IntroLoader key={location.pathname} />
+        <IntroLoader key={location.pathname} fast />
       ) : (
         <PageTransitionLoader key={location.pathname} />
       )}
@@ -35,6 +36,7 @@ export const Layout = () => {
       <Outlet />
 
       <ChatWidget />
+      <AnalyticsTracker />
     </>
   )
 }
