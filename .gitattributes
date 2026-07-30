@@ -1,0 +1,30 @@
+# Finales de línea: LF en el repositorio Y en el working tree, en todo sistema.
+#
+# POR QUÉ
+# Git for Windows viene con core.autocrlf=true: el repo guarda LF pero el
+# checkout escribe CRLF en el disco. Prettier y ESLint leen el archivo del
+# disco, así que el mismo archivo se ve CRLF en Windows y LF en Linux — el lint
+# pasa en una máquina y falla en la otra, y CI (que corre en ubuntu) puede no
+# coincidir con lo que ve quien programa. También ensucia los diffs: un cambio
+# de una línea aparece como el archivo entero reescrito.
+#
+# Esto NO genera ningún diff al aplicarse: el índice ya guarda LF (verificado
+# con `git ls-files --eol`). Lo único que cambia es que el checkout deja de
+# convertir a CRLF.
+* text=auto eol=lf
+
+# Binarios: que Git no intente detectar ni normalizar nada en estos.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.avif binary
+*.ico  binary
+*.mp4  binary
+*.webm binary
+*.woff  binary
+*.woff2 binary
+*.ttf  binary
+*.otf  binary
+*.pdf  binary
