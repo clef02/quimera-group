@@ -14,6 +14,7 @@ import { CtaButton } from "../components/CtaButton"
 import adsImg from "../assets/ads.webp"
 import matrixVideo from "../assets/matrix.mp4"
 import { adsGallery } from "../data/projects"
+import { FaqSection } from "../components/FaqSection"
 
 /** Qué ofrecemos. */
 const OFRECEMOS = [
@@ -335,6 +336,11 @@ export const PublicidadPage = () => {
           description='Cuatro pasos claros. Optimización semanal y reportes que muestran a dónde va cada peso.'
           steps={PROCESO}
         />
+
+        {/* ========== FAQ (+ schema FAQPage) ========== */}
+
+
+        <FaqSection slug='publicidad' />
 
         {/* ========== CTA FINAL ========== */}
         <section className='w-full px-4 md:px-8 pt-16 pb-16'>

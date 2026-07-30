@@ -179,11 +179,28 @@ export const SERVICE_FAQS: Record<ServiceSlug, Faq[]> = {
   ],
 }
 
+/**
+ * Ruta real de cada bloque de FAQ.
+ *
+ * Hace falta porque el slug NO siempre es la URL: el hub se llama
+ * 'agencia-de-marketing-digital' (la keyword que se busca en Google) pero vive
+ * en /servicios. Sin este mapa, el @id del schema apuntaba a
+ * groupquimera.com.bo/agencia-de-marketing-digital/, una URL que no existe.
+ */
+export const SERVICE_ROUTES: Record<ServiceSlug, string> = {
+  'agencia-de-marketing-digital': '/servicios',
+  'diseno-web': '/diseno-web',
+  'redes-sociales': '/redes-sociales',
+  publicidad: '/publicidad',
+  'automatizacion-ia': '/automatizacion-ia',
+  branding: '/branding',
+}
+
 /** Construye el schema FAQPage de una página a partir de sus FAQ visibles. */
 export const buildFaqPageSchema = (slug: ServiceSlug) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  '@id': `${SITE_URL}/${slug}/#faq`,
+  '@id': `${SITE_URL}${SERVICE_ROUTES[slug]}#faq`,
   mainEntity: SERVICE_FAQS[slug].map(({ question, answer }) => ({
     '@type': 'Question',
     name: question,

@@ -16,6 +16,7 @@ import webImg from "../assets/web.webp"
 import matrixVideo from "../assets/matrix.mp4"
 import { asset } from "../utils/asset"
 import { projects } from "../data/projects"
+import { FaqSection } from "../components/FaqSection"
 
 /** Métricas de resultado. */
 const METRICAS = [
@@ -307,6 +308,11 @@ export const DesarrolloWebPage = () => {
           description='Cuatro pasos claros. Vos aprobás cada etapa antes de avanzar. Sin sorpresas, sin demoras.'
           steps={PROCESO}
         />
+
+        {/* ========== FAQ (+ schema FAQPage) ========== */}
+
+
+        <FaqSection slug='diseno-web' />
 
         {/* ========== CTA FINAL ========== */}
         <section className='w-full px-4 md:px-8 pt-16 pb-16'>

@@ -16,6 +16,7 @@ import automationImg from "../assets/automation.webp"
 import matrixVideo from "../assets/matrix.mp4"
 import { asset } from "../utils/asset"
 import { projects } from "../data/projects"
+import { FaqSection } from "../components/FaqSection"
 
 /** Qué ofrecemos. */
 const OFRECEMOS = [
@@ -341,6 +342,11 @@ export const AutomatizacionPage = () => {
           description='Cuatro pasos claros. Configuramos todo por vos y te capacitamos para administrarlo.'
           steps={PROCESO}
         />
+
+        {/* ========== FAQ (+ schema FAQPage) ========== */}
+
+
+        <FaqSection slug='automatizacion-ia' />
 
         {/* ========== CTA FINAL ========== */}
         <section className='w-full px-4 md:px-8 pt-16 pb-16'>

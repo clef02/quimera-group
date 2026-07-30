@@ -15,6 +15,7 @@ import { CtaButton } from "../components/CtaButton"
 import matrixVideo from "../assets/matrix.mp4"
 import { asset } from "../utils/asset"
 import { projects } from "../data/projects"
+import { FaqSection } from "../components/FaqSection"
 
 /** Qué ofrecemos. */
 const OFRECEMOS = [
@@ -344,6 +345,11 @@ export const BrandingPage = () => {
           description='Cuatro etapas claras. Trabajamos por fases con ciclos de revisión, para que la marca final sea 100% tuya.'
           steps={PROCESO}
         />
+
+        {/* ========== FAQ (+ schema FAQPage) ========== */}
+
+
+        <FaqSection slug='branding' />
 
         {/* ========== CTA FINAL ========== */}
         <section className='w-full px-4 md:px-8 pt-16 pb-16'>

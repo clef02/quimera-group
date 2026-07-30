@@ -15,6 +15,7 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import matrixVideo from "../assets/matrix.mp4"
 import { asset } from "../utils/asset"
+import { FaqSection } from "../components/FaqSection"
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -508,6 +509,11 @@ export const ServicesPage = () => {
             { icon: TrendingUp, num: '04', title: 'Escalamiento', desc: 'Optimizamos, automatizamos y expandimos lo que funciona.' },
           ]}
         />
+
+        {/* ========== FAQ (+ schema FAQPage) ========== */}
+
+
+        <FaqSection slug='agencia-de-marketing-digital' />
 
         {/* ========== CTA FINAL ========== */}
         <section className='w-full px-4 md:px-8 pt-16 pb-16'>
