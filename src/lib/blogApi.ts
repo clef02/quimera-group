@@ -1,9 +1,9 @@
 import { blogPosts, type BlogPost, type BlogFaq } from '../data/blog'
 import type { SiteConfig } from './siteConfig'
+import { BACKEND_URL } from './backendUrl'
 
-/** Base del backend NestJS — mismo patrón que el resto del front. */
-export const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL ??
-  'http://localhost:3001') as string
+// Se re-exporta para no romper a quien ya la importaba desde acá.
+export { BACKEND_URL }
 
 const TOKEN_KEY = 'quimera_admin_token'
 

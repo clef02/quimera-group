@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMotionValue } from 'motion/react'
+import { BACKEND_URL, voiceWsUrl } from '../lib/backendUrl'
 
 export type AgentState =
   | 'idle'
@@ -51,15 +52,9 @@ interface UseVoiceAgentOptions {
 
 const SAMPLE_RATE = 24000
 
-/**
- * Deriva la URL del relay de voz a partir de la URL del backend.
- * El navegador ya NO se conecta directo a Deepgram: el backend relay
- * (/voice/stream) inyecta todas las keys server-side.
- */
-const getVoiceWsUrl = (): string => {
-  const backendUrl = (import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3001') as string
-  return backendUrl.replace(/^http/, 'ws') + '/voice/stream'
-}
+// La URL del relay (ws/wss) sale de src/lib/backendUrl.ts. El navegador ya NO
+// se conecta directo a Deepgram: el relay del backend (/voice/stream) inyecta
+// todas las keys server-side.
 
 export const useVoiceAgent = ({
   page = '/',
@@ -216,7 +211,7 @@ export const useVoiceAgent = ({
       }
       rafRef.current = requestAnimationFrame(tick)
 
-      const ws = new WebSocket(getVoiceWsUrl())
+      const ws = new WebSocket(voiceWsUrl())
       ws.binaryType = 'arraybuffer'
       wsRef.current = ws
 
@@ -417,7 +412,11 @@ export const useVoiceAgent = ({
       setState('error')
       cleanup()
     }
-  }, [page, playPCM, cleanup])
+    // userLevel/botLevel son MotionValues: useMotionValue devuelve siempre la
+    // misma instancia, igual que un ref. Listarlas no re-crea el callback, pero
+    // el linter no puede saber que son estables. Se declaran igual que en el
+    // cleanup de la línea 170, para no dejar el hook con deps a medias.
+  }, [page, playPCM, cleanup, userLevel, botLevel])
 
   const stop = useCallback(() => {
     cleanup()
@@ -443,9 +442,7 @@ export const useVoiceAgent = ({
       setCapturedLead(lead)
       setShowLeadForm(false)
 
-      const backendUrl = (import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3001') as string
-
-      fetch(`${backendUrl}/leads`, {
+      fetch(`${BACKEND_URL}/leads`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...lead, pageUrl: window.location.href }),

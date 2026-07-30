@@ -9,6 +9,7 @@ import {
   Check,
   X,
 } from 'lucide-react'
+import { BACKEND_URL } from '../lib/backendUrl'
 
 /**
  * Selector de día y hora para agendar la llamada.
@@ -17,9 +18,6 @@ import {
  * Trae los turnos libres del backend (GET /bookings/availability) y, al
  * elegir uno, devuelve el slotStart (ISO) mediante onChange.
  */
-
-const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL ??
-  'http://localhost:3001') as string
 
 const LA_PAZ = 'America/La_Paz'
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']

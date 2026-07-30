@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { ArrowLeft, Check, MessageCircle } from 'lucide-react'
 import { CtaButton } from './CtaButton'
 import { SchedulePicker } from './SchedulePicker'
+import { BACKEND_URL } from '../lib/backendUrl'
 
 /**
  * Wizard de calificación de leads (estilo Typeform).
@@ -14,13 +15,6 @@ import { SchedulePicker } from './SchedulePicker'
  */
 
 const WHATSAPP = '59177314890'
-
-/**
- * URL del backend NestJS. En dev usa localhost; en producción se setea
- * VITE_BACKEND_URL al dominio del VPS. Es la misma variable que usa el bot de voz.
- */
-const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL ??
-  'http://localhost:3001') as string
 
 interface Option {
   value: string
