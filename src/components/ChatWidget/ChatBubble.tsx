@@ -8,23 +8,29 @@ interface ChatBubbleProps {
 }
 
 export const ChatBubble = ({ onClick }: ChatBubbleProps) => {
-  const [showTeaser, setShowTeaser] = useState(false)
   const location = useLocation()
+
+  // En vez de un booleano, se guarda EN QUÉ PÁGINA se ganó el teaser. Así el
+  // reset al cambiar de ruta sale solo: el path guardado deja de coincidir con
+  // el actual y showTeaser pasa a false sin que nadie tenga que apagarlo. Antes
+  // el efecto hacía setShowTeaser(false) de entrada, lo que provoca un render
+  // extra en cascada en cada navegación (react-hooks/set-state-in-effect).
+  const [teaserPath, setTeaserPath] = useState<string | null>(null)
+  const showTeaser = teaserPath === location.pathname
 
   // Re-trigger el teaser cada vez que cambie la página
   useEffect(() => {
-    setShowTeaser(false)
-    const timer = setTimeout(() => setShowTeaser(true), 4000)
+    const timer = setTimeout(() => setTeaserPath(location.pathname), 4000)
     return () => clearTimeout(timer)
   }, [location.pathname])
 
   const dismissTeaser = (e: React.MouseEvent) => {
     e.stopPropagation()
-    setShowTeaser(false)
+    setTeaserPath(null)
   }
 
   const handleClick = () => {
-    setShowTeaser(false)
+    setTeaserPath(null)
     onClick()
   }
 

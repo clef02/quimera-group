@@ -3,20 +3,13 @@ import type { ReactNode } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { setLenisInstance } from "./lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Instancia única de Lenis — se expone para poder pausar el scroll suave
-// global cuando hay un overlay/modal abierto (ej. ProjectSheet).
-let lenisInstance: Lenis | null = null;
-
-/** Pausa el scroll suave global. Usar al abrir un modal/overlay. */
-export const stopLenis = () => lenisInstance?.stop();
-/** Reanuda el scroll suave global. Usar al cerrar el modal/overlay. */
-export const startLenis = () => lenisInstance?.start();
-/** Hace scroll suave hacia un elemento (o selector). Usado por el índice del blog. */
-export const scrollToEl = (target: string | HTMLElement, offset = 0) =>
-  lenisInstance?.scrollTo(target, { offset, duration: 1.2 });
+// Este archivo exporta SOLO el componente, a propósito. Los helpers para
+// manejar la instancia (stopLenis/startLenis/scrollToEl) viven en ./lenis.ts:
+// mezclarlos acá rompe el Fast Refresh de Vite.
 
 export const SmoothScrollProvider = ({
   children,
@@ -33,7 +26,7 @@ export const SmoothScrollProvider = ({
       wheelMultiplier: 0.85,
       touchMultiplier: 1.5,
     });
-    lenisInstance = lenis;
+    setLenisInstance(lenis);
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -47,7 +40,7 @@ export const SmoothScrollProvider = ({
     return () => {
       lenis.destroy();
       gsap.ticker.remove(ticker);
-      lenisInstance = null;
+      setLenisInstance(null);
     };
 
   }, []);

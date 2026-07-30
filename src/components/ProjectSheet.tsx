@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { X, ArrowUpRight } from 'lucide-react'
 import { CtaButton } from './CtaButton'
-import { stopLenis, startLenis } from '../animations/SmoothScrollProvider'
+import { stopLenis, startLenis } from '../animations/lenis'
 import quimeraLogo from '../assets/Positivo.svg'
 
 export interface Project {

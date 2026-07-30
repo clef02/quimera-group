@@ -7,7 +7,7 @@ import { NotFoundPage } from "./notFound"
 import { ArticleBody } from "../components/ArticleBody"
 import { CtaButton } from "../components/CtaButton"
 import { extractHeadings } from "../utils/markdown"
-import { scrollToEl } from "../animations/SmoothScrollProvider"
+import { scrollToEl } from "../animations/lenis"
 import { motion } from "motion/react"
 import {
   ArrowLeft, ArrowUpRight, Clock,

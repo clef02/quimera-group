@@ -8,7 +8,18 @@ import { AnalyticsTracker } from './AnalyticsTracker'
 export const Layout = () => {
   const location = useLocation()
   const isFirstRender = useRef(true)
-  // Capturamos el valor ANTES del useEffect — primera carga vs navegación
+  // Capturamos el valor ANTES del useEffect — primera carga vs navegación:
+  // en el arranque del sitio va el IntroLoader, y de ahí en más el loader
+  // corto de transición entre páginas.
+  //
+  // eslint-disable: la regla prohíbe leer un ref durante el render porque el
+  // render tiene que ser puro. La alternativa sería useState + setState en un
+  // efecto, que rompe la OTRA regla (set-state-in-effect) y además mete un
+  // render extra en el arranque, justo donde está el intro. React no tiene una
+  // API de primera clase para "¿es el primer montaje?", así que se deja el ref:
+  // se escribe una sola vez, en un efecto sin dependencias, y nunca vuelve a
+  // cambiar — no hay riesgo real de leer un valor rasgado entre renders.
+  // eslint-disable-next-line react-hooks/refs -- ver comentario de arriba
   const isFirst = isFirstRender.current
 
   useEffect(() => {

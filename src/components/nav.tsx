@@ -86,11 +86,23 @@ export const Navbar = () => {
     }
   }, [open])
 
-  // Cerrar overlay al cambiar de ruta
+  // Cerrar overlay al cambiar de ruta.
+  //
+  // Es una red de seguridad, no el camino normal: los <Link> del overlay ya
+  // llaman a closeIfOpen() al hacer click. Esto cubre las navegaciones que no
+  // pasan por ahí — sobre todo el botón atrás del navegador, que si no dejaría
+  // el menú abierto tapando la página nueva.
+  //
+  // eslint-disable: la regla pide sacar el setState del efecto, pero acá el
+  // disparador es un sistema externo (el historial del navegador) y el cierre
+  // tiene que ir acompañado del reverse() del timeline de GSAP. Derivar `open`
+  // del pathname desincronizaría el estado de la animación, que se coordina con
+  // isAnimatingRef. Se deja como está a propósito.
   const prevPath = useRef(location.pathname)
   useEffect(() => {
     if (prevPath.current !== location.pathname && open) {
       tlRef.current?.reverse()
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- ver comentario de arriba
       setOpen(false)
     }
     prevPath.current = location.pathname

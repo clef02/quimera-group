@@ -71,10 +71,15 @@ const RotatingText = forwardRef<RotatingTextRef, RotatingTextProps>((props, ref)
 
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
+  // Parte en grafemas y no en code points: así un emoji compuesto (👨‍👩‍👧) o una
+  // letra con tilde combinante cuentan como UN carácter y no se rompen al
+  // animarse por separado. Intl.Segmenter está tipado por el lib ES2022 del
+  // tsconfig, pero el chequeo en runtime se queda: falta en navegadores viejos
+  // (Firefox < 125), y ahí Array.from parte por code point, que alcanza.
   const splitIntoCharacters = (text: string): string[] => {
-    if (typeof Intl !== 'undefined' && (Intl as any).Segmenter) {
-      const segmenter = new (Intl as any).Segmenter('en', { granularity: 'grapheme' });
-      return Array.from(segmenter.segment(text), (segment: any) => segment.segment);
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+      return Array.from(segmenter.segment(text), (segment) => segment.segment);
     }
     return Array.from(text);
   };

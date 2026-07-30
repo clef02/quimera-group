@@ -1,18 +1,37 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import gsap from 'gsap'
+
+// Solo en dispositivos que tengan un mouse/trackpad disponible — no en mobile/touch puro.
+// Usamos any-hover/any-pointer (no hover/pointer) para que un laptop táctil con trackpad
+// siga mostrando el cursor, aunque su puntero primario sea touch.
+const POINTER_QUERY = '(any-hover: hover) and (any-pointer: fine)'
+
+const subscribeToPointer = (onChange: () => void) => {
+  const mq = window.matchMedia(POINTER_QUERY)
+  mq.addEventListener('change', onChange)
+  return () => mq.removeEventListener('change', onChange)
+}
+
+const hasFinePointer = () => window.matchMedia(POINTER_QUERY).matches
+
+// Durante el pre-render no hay window: se asume que no hay mouse y el cursor
+// custom no sale en el HTML estático. En el browser se recalcula al montar.
+const hasFinePointerOnServer = () => false
 
 export const CustomCursor = () => {
   const dotRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
   const verRef = useRef<HTMLDivElement>(null)
-  const [enabled, setEnabled] = useState(false)
 
-  // Solo en dispositivos que tengan un mouse/trackpad disponible — no en mobile/touch puro.
-  // Usamos any-hover/any-pointer (no hover/pointer) para que un laptop táctil con trackpad
-  // siga mostrando el cursor, aunque su puntero primario sea touch.
-  useEffect(() => {
-    setEnabled(window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches)
-  }, [])
+  // useSyncExternalStore y no useState+useEffect: matchMedia es un sistema
+  // externo con suscripción propia. Además de sacar el setState del efecto,
+  // ahora reacciona si el usuario enchufa o desenchufa un mouse en caliente —
+  // antes el valor se leía una sola vez al montar y quedaba congelado.
+  const enabled = useSyncExternalStore(
+    subscribeToPointer,
+    hasFinePointer,
+    hasFinePointerOnServer,
+  )
 
   useEffect(() => {
     if (!enabled) return
