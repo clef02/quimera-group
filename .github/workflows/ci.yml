@@ -1,0 +1,78 @@
+# CI del front — corre en cada push a main y en cada PR.
+#
+# Todos los pasos bloquean: hoy están los cuatro en verde, así que un rojo acá
+# es una regresión de verdad y no ruido heredado.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Solo lectura del repo: el workflow no commitea ni publica nada.
+permissions:
+  contents: read
+
+# Un push nuevo sobre la misma rama cancela el run anterior en vez de encolarlo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 22: la misma versión con la que se desarrolla. Fijarla evita que CI
+      # pase con una versión y el build local o el del server falle con otra.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # `npm ci` y no `npm install`: instala exactamente lo del package-lock y
+      # falla si el lock quedó desincronizado del package.json.
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      # `npm run build` = tsc -b + vite build + build:ssr + prerender.
+      # El typecheck va adentro, por eso no hay un paso aparte.
+      - name: Build (incluye typecheck y pre-render)
+        run: npm run build
+
+      # La guarda del bug que motivó todo esto: Vite hornea las VITE_* en el
+      # bundle y carga .env.local también en el build de producción, así que un
+      # `.env.production` borrado o un `--mode` distinto meten la URL de dev en
+      # el sitio en vivo — sin romper el build. Solo se nota en producción, con
+      # el chatbot, el wizard y el blog apuntando a la máquina del visitante.
+      # Falla ruidoso acá en vez de silencioso allá.
+      - name: Verificar que no se coló la URL de desarrollo
+        run: |
+          if grep -rl "localhost:3001" dist/; then
+            echo "::error::El build salió apuntando a localhost:3001. Revisar que .env.production exista con VITE_BACKEND_URL=/api y que el build corra sin --mode. Ver deploy/README.md."
+            exit 1
+          fi
+          echo "OK — el bundle no referencia localhost."
+
+      # Chequeo de humo del pre-render: si scripts/prerender.mjs deja de generar
+      # una página por ruta, el sitio vuelve a servir la home en todas las URLs
+      # (el problema de SEO que documenta deploy/README.md) y el build igual pasa.
+      - name: Verificar el pre-render
+        run: |
+          for f in index.html servicios/index.html proyectos/index.html \
+                   nosotros/index.html contacto/index.html blog/index.html 404.html; do
+            if [ ! -f "dist/$f" ]; then
+              echo "::error::Falta dist/$f — el pre-render no generó todas las páginas."
+              exit 1
+            fi
+          done
+          echo "OK — todas las páginas esperadas existen."
