@@ -30,6 +30,11 @@ dist-ssr
 *.original.mp4
 *.optimized.mp4
 
+# Playwright: reportes y trazas generados en cada corrida
+/test-results/
+/playwright-report/
+/blob-report/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

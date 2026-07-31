@@ -47,6 +47,37 @@ server {
         add_header Cache-Control "no-cache, must-revalidate" always;
     }
 
+    # ---- Panel admin: único fallback a index.html que queda en todo el sitio -
+    # /admin y /admin/login son rutas SOLO de cliente — a propósito no están en
+    # PRERENDER_ROUTES (no hay que indexarlas), así que nunca existe un
+    # dist/admin/index.html. Con el `location /` de arriba (try_files ... =404)
+    # eso las dejaba en 404 real: un hit directo, un F5 estando en /admin, o un
+    # marcador guardado rompían el panel. Solo funcionaba llegando por un link
+    # interno, porque ahí el Router ya estaba montado y nunca se repetía la
+    # request contra el server. Bug encontrado con Playwright, no reportado por
+    # ningún usuario todavía.
+    #
+    # Esto SÍ hace fallback a index.html (a diferencia de `location /`, adrede)
+    # porque son las únicas rutas donde no hay HTML pre-renderizado esperando:
+    # React Router se encarga de decidir login vs. dashboard client-side, igual
+    # que en dev.
+    #
+    # `/admin` exacto + `/admin/` como prefijo, NO `location /admin` a secas:
+    # nginx matchea prefijos por substring, así que ese bloque también hubiera
+    # capturado una futura página como /administracion-de-condominios y le
+    # habría servido el shell del SPA en vez de su HTML pre-renderizado —
+    # perdiendo el SEO en silencio, justo lo que esta config existe para evitar.
+    location = /admin {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache, must-revalidate" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+    location /admin/ {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache, must-revalidate" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
     # ---- Assets con hash en el nombre: cacheables para siempre --------------
     # Prefijo /assets/ -> gana sobre `location /` para estas requests, así que
     # su Cache-Control reemplaza al no-cache de arriba (add_header NO se hereda
@@ -104,4 +135,7 @@ server {
 #
 #   # canonical presente y correcto
 #   curl -sL https://groupquimera.com.bo/servicios | grep -o '<link rel="canonical"[^>]*>'
+#
+#   # /admin/login en un hit directo NO debe dar 404 (encontrado con Playwright)
+#   curl -s -o /dev/null -w "%{http_code}\n" https://groupquimera.com.bo/admin/login
 # ------------------------------------------------------------------------------
