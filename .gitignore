@@ -11,6 +11,12 @@ node_modules
 dist
 dist-ssr
 
+# Grafo de conocimiento de graphify: regenerable con `/graphify` o `graphify`,
+# igual que dist/. Pesa varios MB (el bundle de studio/ + el cache incremental)
+# y las propias reglas que graphify escribió en CLAUDE.md piden no commitear
+# cache/ — más simple ignorar la carpeta entera y que cada quien la genere.
+.graphify/
+
 # Env: *.local cubre .env.local y .env.production.local. .env suelto se ignora
 # por las dudas — el front no lleva secretos, pero no depende de acordarse.
 # OJO: .env.production NO va acá, se commitea a propósito (ver deploy/README.md).
