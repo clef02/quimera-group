@@ -109,7 +109,6 @@ export const AutomatizacionPage = () => {
           video={{ src: asset('src/assets/ia - kristel.mp4'), label: 'IA EN ACCIÓN' }}
           subtitle={'Chatbots con IA, flujos automáticos e integraciones que atienden, venden\ny liberan a tu equipo de lo repetitivo.'}
           ctaText='Automatizá tu negocio'
-          ctaHref='#contacto'
         />
 
         {/* ========== QUÉ OFRECEMOS ========== */}
@@ -376,7 +375,7 @@ export const AutomatizacionPage = () => {
                 </h2>
               </div>
 
-              <CtaButton href='#contacto' className='w-fit shrink-0'>
+              <CtaButton to='/contacto' className='w-fit shrink-0'>
                 Automatizá hoy
               </CtaButton>
             </div>

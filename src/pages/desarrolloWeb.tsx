@@ -104,7 +104,6 @@ export const DesarrolloWebPage = () => {
           video={{ src: webVideo, label: 'CÓDIGO + DISEÑO' }}
           subtitle={'Diseño premium y código limpio que carga rápido, posiciona en Google\ny transforma visitas en clientes.'}
           ctaText='Cotizá tu proyecto web'
-          ctaHref='#contacto'
           marqueeItems={['Landing Pages', 'E-commerce', 'Sitios Corporativos', 'Aplicaciones Web', 'SEO Técnico', 'Diseño UI/UX']}
         />
 
@@ -342,7 +341,7 @@ export const DesarrolloWebPage = () => {
                 </h2>
               </div>
 
-              <CtaButton href='#contacto' className='w-fit shrink-0'>
+              <CtaButton to='/contacto' className='w-fit shrink-0'>
                 Empezá tu proyecto
               </CtaButton>
             </div>

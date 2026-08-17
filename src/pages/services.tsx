@@ -157,7 +157,7 @@ export const ServicesPage = () => {
               <p className='text-white/60 text-sm md:text-base leading-relaxed'>
                 Marketing, automatización y desarrollo en un solo sistema. Sin agencias múltiples. Sin caos.
               </p>
-              <CtaButton href='#contacto'>Agendá una llamada gratuita</CtaButton>
+              <CtaButton to='/contacto'>Agendá una llamada gratuita</CtaButton>
             </motion.div>
           </div>
 
@@ -488,7 +488,7 @@ export const ServicesPage = () => {
             </div>
 
             <DrawerButton
-              href='#contacto'
+              to='/contacto'
               label='Agendá una llamada'
               topText='Diagnóstico gratis...'
               bottomText='...en 15 minutos'
@@ -544,7 +544,7 @@ export const ServicesPage = () => {
                 </h2>
               </div>
 
-              <CtaButton href='#contacto' className='w-fit shrink-0'>
+              <CtaButton to='/contacto' className='w-fit shrink-0'>
                 Empezá hoy
               </CtaButton>
             </div>

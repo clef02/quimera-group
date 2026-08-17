@@ -103,7 +103,6 @@ export const PublicidadPage = () => {
           ]}
           subtitle={'Campañas en Google, Meta y TikTok optimizadas para conversión real,\nno para likes vacíos.'}
           ctaText='Quiero más clientes'
-          ctaHref='#contacto'
         />
 
         {/* ========== QUÉ OFRECEMOS ========== */}
@@ -370,7 +369,7 @@ export const PublicidadPage = () => {
                 </h2>
               </div>
 
-              <CtaButton href='#contacto' className='w-fit shrink-0'>
+              <CtaButton to='/contacto' className='w-fit shrink-0'>
                 Lanzá tu campaña
               </CtaButton>
             </div>

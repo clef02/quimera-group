@@ -112,7 +112,6 @@ export const BrandingPage = () => {
           ]}
           subtitle={'Identidad visual completa y estrategia de marca que te diferencia,\nposiciona y construye valor a largo plazo.'}
           ctaText='Quiero mi identidad'
-          ctaHref='#contacto'
         />
 
         {/* ========== QUÉ OFRECEMOS ========== */}
@@ -379,7 +378,7 @@ export const BrandingPage = () => {
                 </h2>
               </div>
 
-              <CtaButton href='#contacto' className='w-fit shrink-0'>
+              <CtaButton to='/contacto' className='w-fit shrink-0'>
                 Creá tu marca
               </CtaButton>
             </div>

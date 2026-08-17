@@ -114,7 +114,6 @@ export const RedesPage = () => {
           ]}
           subtitle={'Estrategia, producción y gestión de redes que construye comunidad\ny la convierte en ventas.'}
           ctaText='Quiero crecer en redes'
-          ctaHref='#contacto'
         />
 
         {/* ========== QUÉ OFRECEMOS ========== */}
@@ -383,7 +382,7 @@ export const RedesPage = () => {
                 </h2>
               </div>
 
-              <CtaButton href='#contacto' className='w-fit shrink-0'>
+              <CtaButton to='/contacto' className='w-fit shrink-0'>
                 Empezá tu estrategia
               </CtaButton>
             </div>

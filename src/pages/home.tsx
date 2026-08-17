@@ -358,7 +358,7 @@ export const HomePage = () => {
                 </p>
 
                 {/* CTA primario destacado */}
-                <CtaButton href="#contacto">Agendá una llamada gratuita</CtaButton>
+                <CtaButton to="/contacto">Agendá una llamada gratuita</CtaButton>
 
                 {/* Trust signal */}
                 <span className='text-white/40 text-[10px] tracking-[0.25em] uppercase'>
@@ -738,7 +738,7 @@ export const HomePage = () => {
                 </div>
 
                 <DrawerButton
-                  href="#contacto"
+                  to="/contacto"
                   label='Agendá una llamada'
                   topText='Diagnóstico gratis...'
                   bottomText='...en 15 minutos'
@@ -763,12 +763,12 @@ export const HomePage = () => {
                   <p className='text-white/50 text-sm leading-relaxed mt-6 max-w-xs'>
                     Cuatro pasos claros. Sin sorpresas, sin demoras. De la idea al crecimiento.
                   </p>
-                  <a href="#contacto" className='mt-8 inline-flex items-center gap-2 text-white hover:text-[#83C400] transition-colors text-sm'>
+                  <Link to="/contacto" className='mt-8 inline-flex items-center gap-2 text-white hover:text-[#83C400] transition-colors text-sm'>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 text-[#83C400]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6"/>
                     </svg>
                     <span className='font-semibold'>Hablemos</span>
-                  </a>
+                  </Link>
                 </div>
 
                 {/* Columna derecha - timeline */}
@@ -990,7 +990,7 @@ export const HomePage = () => {
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: 0.3 }}
                 >
-                  <CtaButton href="#contacto">Contame tu caso</CtaButton>
+                  <CtaButton to="/contacto">Contame tu caso</CtaButton>
                   <span className='text-white/40 text-[10px] tracking-[0.25em] uppercase'>
                     Diagnóstico gratuito · 15 min
                   </span>
@@ -1098,7 +1098,7 @@ export const HomePage = () => {
 
                 {/* Botón bottom-right — solo desktop (en mobile ocuparía espacio del título) */}
                 <div className='hidden md:block absolute bottom-14 right-14'>
-                  <CtaButton href="#contacto">Empezá tu proyecto</CtaButton>
+                  <CtaButton to="/contacto">Empezá tu proyecto</CtaButton>
                 </div>
               </motion.div>
             </div>

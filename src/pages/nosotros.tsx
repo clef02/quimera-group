@@ -117,7 +117,7 @@ export const NosotrosPage = () => {
               <p className='text-white/60 text-sm md:text-base leading-relaxed'>
                 Somos un equipo de marketers, diseñadores y devs obsesionados con que tu negocio funcione mejor.
               </p>
-              <CtaButton href='#contacto'>Hablá con el equipo</CtaButton>
+              <CtaButton to='/contacto'>Hablá con el equipo</CtaButton>
             </motion.div>
           </div>
 

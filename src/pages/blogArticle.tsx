@@ -41,7 +41,9 @@ const ArticleView = ({ slug }: { slug?: string }) => {
 
   // Trae el artículo (y los relacionados) de la API al montar.
   useEffect(() => {
-    window.scrollTo({ top: 0 })
+    // El reset del scroll lo hace el Layout para todas las rutas (con Lenis
+    // sincronizado). Acá había un window.scrollTo({ top: 0 }) que además dejaba
+    // a Lenis desfasado.
     if (!slug) return
 
     let alive = true
@@ -280,7 +282,7 @@ const ArticleView = ({ slug }: { slug?: string }) => {
                       <p className="text-white/60 text-base leading-relaxed max-w-2xl">{post.cta}</p>
                     </div>
                     <div className="relative flex flex-wrap gap-3">
-                      <CtaButton href="#contacto" size='sm'>
+                      <CtaButton to="/contacto" size='sm'>
                         Conversemos
                       </CtaButton>
                       <a

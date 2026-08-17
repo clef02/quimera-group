@@ -236,7 +236,7 @@ export const ProyectosPage = () => {
                 </h2>
               </div>
 
-              <CtaButton href='#contacto' className='w-fit shrink-0'>
+              <CtaButton to='/contacto' className='w-fit shrink-0'>
                 Empezá tu proyecto
               </CtaButton>
             </div>

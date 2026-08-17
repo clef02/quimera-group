@@ -27,8 +27,13 @@ interface PageHeroProps {
   subtitle: string
   /** Texto del CTA bottom-right */
   ctaText: string
-  /** Href del CTA */
-  ctaHref?: string
+  /**
+   * Ruta interna del CTA. Por defecto la página de contacto, que es donde está
+   * el formulario. Antes el default era el ancla '#contacto', que solo existe en
+   * home, proyectos y nosotros — o sea que en las cinco landings de servicio,
+   * las únicas que usan este componente, el CTA principal no hacía nada.
+   */
+  ctaTo?: string
   /** Items del marquee inferior. Si se omite (o va vacío), no se renderiza la barra. */
   marqueeItems?: string[]
 }
@@ -67,7 +72,7 @@ export const PageHero = ({
   video,
   subtitle,
   ctaText,
-  ctaHref = '#contacto',
+  ctaTo = '/contacto',
   marqueeItems = [],
 }: PageHeroProps) => {
   // Construir líneas dinámicamente (1, 2 o 3 líneas)
@@ -139,7 +144,7 @@ export const PageHero = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay: ctaDelay + 0.15 }}
     >
-      <CtaButton href={ctaHref}>{ctaText}</CtaButton>
+      <CtaButton to={ctaTo}>{ctaText}</CtaButton>
     </motion.div>
   )
 

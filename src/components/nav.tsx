@@ -2,34 +2,15 @@ import { Link, useLocation } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import quimeraLogo from '../assets/Positivo.svg'
-import { useSiteConfig, waLink } from '../lib/siteConfig'
-
-const PRIMARY_LINKS = [
-  { label: 'Inicio', to: '/' },
-  { label: 'Servicios', to: '/servicios' },
-  { label: 'Proyectos', to: '/proyectos' },
-  { label: 'Nosotros', to: '/nosotros' },
-  { label: 'Contacto', to: '/contacto' },
-]
-
-const LEGAL = [
-  { label: 'Privacidad', href: '#' },
-  { label: 'Términos', href: '#' },
-  { label: 'Cookies', href: '#' },
-]
+import { useSiteConfig } from '../lib/siteConfig'
+import { NAV_LINKS, SERVICE_LINKS, contactChannels, socialLinks } from '../data/navigation'
 
 export const Navbar = () => {
   const config = useSiteConfig()
-  const SECONDARY_LINKS = [
-    { label: 'Agendar llamada', href: '#contacto' },
-    { label: 'WhatsApp', href: waLink(config.whatsapp) },
-    { label: 'Email', href: `mailto:${config.email}` },
-  ]
-  const SOCIALS = [
-    { label: 'Instagram', href: config.instagram },
-    { label: 'LinkedIn', href: config.linkedin },
-    { label: 'Facebook', href: config.facebook },
-  ]
+  // Los canales externos salen de la config (whatsapp/email/redes), así que se
+  // resuelven en el render y no como constantes de módulo.
+  const CHANNELS = contactChannels(config)
+  const SOCIALS = socialLinks(config)
 
   const [open, setOpen] = useState(false)
   const isAnimatingRef = useRef(false)
@@ -127,15 +108,23 @@ export const Navbar = () => {
 
   return (
     <>
-      {/* Top bar estático arriba: logo + toggler */}
-      <nav className='absolute top-0 left-0 right-0 w-full flex justify-between items-center p-4 z-[60]'>
-        <Link to='/' className='p-4 cursor-pointer' onClick={closeIfOpen}>
+      {/* Top bar estático arriba: logo + toggler.
+
+          pointer-events-none en el <nav> + pointer-events-auto en sus dos
+          controles: la barra ocupa todo el ancho y va en z-60, o sea por encima
+          del overlay (z-50), así que su caja —casi toda vacía— se comía los
+          clicks de los links que quedaban debajo. El contenido del overlay va
+          centrado en 50svh, así que en ventanas más bajas sube y se mete en esta
+          banda: a 800px de alto se tragaba el link de Instagram, a 600px cinco
+          links. Se veían perfecto; simplemente no respondían al click. */}
+      <nav className='absolute top-0 left-0 right-0 w-full flex justify-between items-center p-4 z-[60] pointer-events-none'>
+        <Link to='/' className='p-4 cursor-pointer pointer-events-auto' onClick={closeIfOpen}>
           <img src={quimeraLogo} alt='Quimera Group' className='h-12 w-auto' />
         </Link>
 
         <button
           onClick={handleToggle}
-          className='nav-toggler p-4 flex flex-col items-center justify-center gap-[5px] cursor-pointer bg-transparent border-0'
+          className='nav-toggler p-4 flex flex-col items-center justify-center gap-[5px] cursor-pointer bg-transparent border-0 pointer-events-auto'
           aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={open}
         >
@@ -165,6 +154,7 @@ export const Navbar = () => {
       {/* Overlay menu — solo llega hasta la mitad */}
       <div
         ref={overlayRef}
+        data-testid='nav-overlay'
         className='fixed top-0 left-0 w-full pointer-events-none z-50'
         style={{ height: '50svh' }}
       >
@@ -224,7 +214,10 @@ export const Navbar = () => {
           }}
         >
          <div className='w-full flex flex-col md:flex-row gap-8 md:gap-12 justify-center md:justify-start'>
-          {/* Col 1: socials + legal */}
+          {/* Col 1 (solo desktop): redes arriba, landings de servicio abajo.
+              Las landings viven acá y no en la lista principal para que el
+              overlay les dé un link interno desde todas las páginas —antes solo
+              se llegaba desde el footer y desde /servicios. */}
           <div className='hidden md:flex flex-col justify-between gap-8 md:flex-[2]'>
             <div className='flex flex-col gap-1.5'>
               {SOCIALS.map((s) => (
@@ -238,31 +231,26 @@ export const Navbar = () => {
                   {s.label}
                 </a>
               ))}
-              <Link
-                to='/blog'
-                onClick={closeIfOpen}
-                className='block text-white text-xl font-normal leading-tight hover:opacity-60 transition-opacity'
-              >
-                Blog
-              </Link>
             </div>
             <div className='flex flex-col gap-1.5'>
-              {LEGAL.map((l) => (
-                <a
-                  key={l.label}
-                  href={l.href}
-                  className='block text-white/60 text-sm font-normal leading-tight hover:text-white transition-colors'
+              <span className='text-white/60 text-[11px] uppercase tracking-[0.25em]'>Servicios</span>
+              {SERVICE_LINKS.map((s) => (
+                <Link
+                  key={s.to}
+                  to={s.to}
+                  onClick={closeIfOpen}
+                  className='block text-white/75 text-sm font-normal leading-tight hover:text-white transition-colors'
                 >
-                  {l.label}
-                </a>
+                  {s.label}
+                </Link>
               ))}
             </div>
           </div>
 
-          {/* Col 2: primary + secondary */}
+          {/* Col 2: páginas principales + canales directos */}
           <div className='flex flex-col md:flex-row md:justify-between gap-10 md:gap-12 md:flex-[4]'>
             <div className='flex flex-col gap-2'>
-              {PRIMARY_LINKS.map((p) => (
+              {NAV_LINKS.map((p) => (
                 <Link
                   key={p.to}
                   to={p.to}
@@ -273,25 +261,16 @@ export const Navbar = () => {
                   {p.label}
                 </Link>
               ))}
-              {/* Blog: en desktop vive con las redes (col. izq.); en mobile esa
-                  columna está oculta, así que lo mostramos acá al final. */}
-              <Link
-                to='/blog'
-                onClick={closeIfOpen}
-                className='md:hidden block text-white font-normal leading-snug tracking-tight hover:opacity-70 transition-opacity'
-                style={{ fontSize: 'clamp(1rem, 1.75vw, 1.375rem)' }}
-              >
-                Blog
-              </Link>
             </div>
-            <div className='hidden md:flex flex-col gap-1.5'>
-              {SECONDARY_LINKS.map((s) => (
+            <div className='hidden md:flex flex-col gap-1.5 h-fit'>
+              <span className='text-white/60 text-[11px] uppercase tracking-[0.25em]'>Escribinos</span>
+              {CHANNELS.map((c) => (
                 <a
-                  key={s.label}
-                  href={s.href}
+                  key={c.label}
+                  href={c.href}
                   className='block text-white text-xl font-normal leading-tight hover:opacity-60 transition-opacity'
                 >
-                  {s.label}
+                  {c.label}
                 </a>
               ))}
             </div>

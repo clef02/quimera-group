@@ -24,3 +24,23 @@ export const startLenis = () => lenisInstance?.start();
 /** Hace scroll suave hacia un elemento (o selector). Usado por el índice del blog. */
 export const scrollToEl = (target: string | HTMLElement, offset = 0) =>
   lenisInstance?.scrollTo(target, { offset, duration: 1.2 });
+
+/**
+ * Salta al tope al instante. Lo usa el Layout al cambiar de ruta.
+ *
+ * NO uses `window.scrollTo(0, 0)` para esto: mueve la página pero deja los
+ * contadores internos de Lenis (animatedScroll / targetScroll) en el valor
+ * viejo, así que el primer gesto de scroll del usuario rebota de un salto a
+ * donde estaba antes. Hay que pasar por la instancia para que quede sincronizada.
+ *
+ * `force: true` hace que funcione también con Lenis pausado — si no, un reset
+ * disparado con un modal abierto (stopLenis) se ignora en silencio.
+ */
+export const scrollToTop = () => {
+  if (lenisInstance) {
+    lenisInstance.scrollTo(0, { immediate: true, force: true });
+    return;
+  }
+  // Sin Lenis montado todavía: scroll nativo, que acá sí es lo correcto.
+  window.scrollTo({ top: 0 });
+};

@@ -4,6 +4,7 @@ import { IntroLoader } from './IntroLoader'
 import { PageTransitionLoader } from './PageTransitionLoader'
 import { ChatWidget } from './ChatWidget/ChatWidget'
 import { AnalyticsTracker } from './AnalyticsTracker'
+import { scrollToTop } from '../animations/lenis'
 
 export const Layout = () => {
   const location = useLocation()
@@ -25,6 +26,26 @@ export const Layout = () => {
   useEffect(() => {
     isFirstRender.current = false
   }, [])
+
+  // Reset del scroll al cambiar de ruta.
+  //
+  // Sin esto, entrar a otra página desde la mitad de una te deja a la misma
+  // altura: cambia el contenido pero no la posición, así que caés en el medio de
+  // la página nueva. React Router no lo hace solo, y el único lugar que lo
+  // intentaba era blogArticle.tsx con un window.scrollTo suelto.
+  //
+  // Va por scrollToTop() justamente para no usar window.scrollTo: acá el scroll
+  // lo maneja Lenis, y moverlo por atrás le deja el estado interno desfasado —
+  // ver el comentario del helper en animations/lenis.ts.
+  //
+  // El salto no se ve porque el PageTransitionLoader ya está tapando la pantalla
+  // cuando corre este efecto.
+  //
+  // Con hash en la URL no se toca nada, para no pisar la navegación a un ancla.
+  useEffect(() => {
+    if (location.hash) return
+    scrollToTop()
+  }, [location.pathname, location.hash])
 
   return (
     <>
